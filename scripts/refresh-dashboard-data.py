@@ -1,0 +1,181 @@
+import argparse
+import csv
+import io
+import json
+import os
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from datetime import date, datetime, time, timedelta, timezone
+from decimal import Decimal
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SHANGHAI = timezone(timedelta(hours=8))
+LIMIT = 60000
+DATASETS = {
+    "withdrawal": (
+        "xb904dccda30f4b37bdde470",
+        "credit_pass_date",
+        ("credit_pass_customer_cnt", "t0_withdraw_numerator", "t0_withdraw_denominator",
+         "t7_withdraw_numerator", "t7_withdraw_denominator", "credit_pass_limit_amt_sum",
+         "t0_withdraw_utilization_numerator", "t0_withdraw_utilization_denominator",
+         "t0_loan_amt_sum", "t0_loan_customer_cnt"),
+    ),
+    "fpd": (
+        "xcdf56cdcf3204513a04e131",
+        "loan_date",
+        ("loan_order_cnt", "loan_customer_cnt", "loan_amt_sum", "credit_limit_sum",
+         *(f"{window}_{field}" for window in ("fpd0", "fpd10") for field in
+           ("numerator", "denominator", "amt_numerator", "amt_denominator"))),
+    ),
+}
+
+
+def guancli(*args):
+    result = subprocess.run(
+        ["guancli", "--profile", "default", "ds", *args],
+        capture_output=True, encoding="utf-8", timeout=90, check=False,
+    )
+    if result.returncode:
+        raise ValueError(f"GuanCLI {args[0]} {args[1]} 失败（退出码 {result.returncode}）")
+    return result.stdout
+
+
+def inspect(csv_text, name, expected_rows=None, expected_date=None):
+    _, date_key, fields = DATASETS[name]
+    parsed = csv.DictReader(io.StringIO(csv_text.removeprefix("\ufeff")))
+    required = {date_key, *fields, "credit_type", "product", "risk_level", "app_version", "platform", "media"}
+    required.update({"loan_type", "loan_utilization_bucket"} if name == "fpd" else
+                    {"is_t0_registration", "credit_limit_bucket", "t0_utilization_bucket"})
+    missing = required.difference(parsed.fieldnames or ())
+    if missing:
+        raise ValueError(f"{name} 缺少字段 {', '.join(sorted(missing))}")
+
+    daily = defaultdict(Counter)
+    dates = set()
+    for count, row in enumerate(parsed, 1):
+        if None in row or None in row.values():
+            raise ValueError(f"{name} 第 {count} 行字段错位")
+        day = date.fromisoformat(row[date_key])
+        dates.add(day)
+        try:
+            values = {field: Decimal(row[field]) for field in fields}
+        except ArithmeticError as exc:
+            raise ValueError(f"{name} {day} 存在空值或无效数值") from exc
+        if any(not value.is_finite() or value < 0 for value in values.values()):
+            raise ValueError(f"{name} {day} 存在无效数值")
+        if name == "withdrawal" or row["loan_type"] in {"首借", "01_首笔放款"}:
+            daily[day].update(values)
+
+    if not dates:
+        raise ValueError(f"{name} 导出为空")
+    if count >= LIMIT or (expected_rows is not None and count != expected_rows):
+        raise ValueError(f"{name} 行数 {count:,} 与预期 {expected_rows} 不符或达到导出上限")
+    if expected_date is not None and max(dates) != expected_date:
+        raise ValueError(f"{name} 最新业务日 {max(dates)}，预期 {expected_date}")
+    start = expected_date or max(dates)
+    source_month = (start + timedelta(days=1)).replace(day=1)
+    first_month = (source_month - timedelta(days=1)).replace(day=1)
+    first_month = (first_month - timedelta(days=1)).replace(day=1)
+    days = {first_month + timedelta(days=i) for i in range((start - first_month).days + 1)}
+    if days != dates or days != set(daily):
+        missing_days = sorted(days.difference(daily))
+        raise ValueError(f"{name} 业务日覆盖异常，缺少日期 {', '.join(map(str, missing_days))}")
+
+    for day, metrics in daily.items():
+        if name == "withdrawal":
+            total = metrics["credit_pass_customer_cnt"]
+            if not (0 <= metrics["t0_withdraw_numerator"] <= metrics["t0_withdraw_denominator"] == total
+                    and 0 <= metrics["t7_withdraw_numerator"] <= metrics["t7_withdraw_denominator"] <= total
+                    and total > 0):
+                raise ValueError(f"{name} {day} 提现分子分母不一致")
+        else:
+            for window in ("fpd0", "fpd10"):
+                if not (0 <= metrics[f"{window}_numerator"] <= metrics[f"{window}_denominator"] <= metrics["loan_order_cnt"]
+                        and 0 <= metrics[f"{window}_amt_numerator"] <= metrics[f"{window}_amt_denominator"]
+                        and metrics["loan_order_cnt"] > 0):
+                    raise ValueError(f"{name} {day} {window} 分子分母不一致")
+    return daily
+
+
+def compare(label, daily, dates, numerator, denominator):
+    if len(dates) < 2:
+        raise ValueError(f"{label} 缺少前一可比日期")
+    newest, previous = dates[:2]
+    values = [(day, daily[day][numerator], daily[day][denominator]) for day in (newest, previous)]
+    first, second = (n / d * 100 for _, n, d in values)
+    detail = [f"{day} {n:,.0f}/{d:,.0f} = {value:.1f}%" for (day, n, d), value in zip(values, (first, second))]
+    return f"- {label} · {detail[0]}，前一可比日 {detail[1]}，变化 {first - second:+.1f} 个百分点"
+
+
+def report(datasets):
+    withdrawal, fpd = datasets["withdrawal"], datasets["fpd"]
+    latest = max(withdrawal)
+    if latest != max(fpd):
+        raise ValueError("两份数据集的最新业务日不一致")
+    t7_dates = sorted((day for day, row in withdrawal.items()
+                       if day <= latest - timedelta(days=7)
+                       and row["t7_withdraw_denominator"] == row["credit_pass_customer_cnt"]), reverse=True)
+    if len(t7_dates) < 2 or t7_dates[0] - t7_dates[1] != timedelta(days=1):
+        raise ValueError("T7 缺少连续两个整日成熟的客户日期")
+    yield compare("T0 提现发起率", withdrawal, (latest, latest - timedelta(days=1)),
+                  "t0_withdraw_numerator", "t0_withdraw_denominator")
+    yield compare("T7 提现发起率", withdrawal, t7_dates, "t7_withdraw_numerator", "t7_withdraw_denominator")
+    yield f"- {t7_dates[0] + timedelta(days=1)} 至 {latest} 的 T7 客群尚未整日成熟"
+    for window in ("fpd0", "fpd10"):
+        mature = sorted((day for day, row in fpd.items() if
+                         row[f"{window}_denominator"] == row["loan_order_cnt"]
+                         and row[f"{window}_amt_denominator"] > 0), reverse=True)
+        yield compare(f"首借 {window.upper()} 金额（IDR）", fpd, mature,
+                      f"{window}_amt_numerator", f"{window}_amt_denominator")
+        yield compare(f"首借 {window.upper()} 订单", fpd, mature, f"{window}_numerator", f"{window}_denominator")
+
+
+def log_summary(message):
+    print(message)
+    if path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(message + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-snapshot", action="store_true", help="Validate the checked-in CSV snapshot.")
+    options = parser.parse_args()
+    today = datetime.now(SHANGHAI).date()
+    yesterday = today - timedelta(days=1)
+    cutoff = datetime.combine(today, time(9, 25), tzinfo=SHANGHAI)
+    exports, datasets, source_times = {}, {}, []
+    if options.check_snapshot:
+        for name in DATASETS:
+            datasets[name] = inspect((ROOT / "data" / f"{name}.csv").read_text(encoding="utf-8-sig"), name)
+    else:
+        metadata = {name: json.loads(guancli("get", dataset_id, "--raw"))["data"]
+                    for name, (dataset_id, _, _) in DATASETS.items()}
+        invalid = []
+        for name, meta in metadata.items():
+            recorded = meta.get("last_exec_end_time")
+            finished = datetime.fromisoformat(recorded).astimezone(SHANGHAI) if recorded else None
+            source_times.append(f"{meta['name']} {finished.isoformat() if finished else '更新时间缺失'}")
+            if meta["status"] != "FINISHED" or not finished or finished.date() != today or finished > cutoff:
+                invalid.append(name)
+        log_summary(" · ".join(source_times))
+        if invalid:
+            raise ValueError("截至北京时间 09:25 数据集更新未完成 · " + ", ".join(invalid))
+        for name, (dataset_id, _, _) in DATASETS.items():
+            exports[name] = guancli("preview", dataset_id, "--limit", str(LIMIT), "-f", "csv")
+            datasets[name] = inspect(exports[name], name, int(metadata[name]["rowCount"]), yesterday)
+    readout = list(report(datasets))
+    for name, csv_text in exports.items():
+        (ROOT / "data" / f"{name}.csv").write_text(csv_text, encoding="utf-8")
+    log_summary("\n".join([f"数据验证通过，业务日截至 {max(datasets['withdrawal'])}", "", *readout]))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, OSError, subprocess.TimeoutExpired, ZeroDivisionError) as exc:
+        log_summary(f"监控异常 · {exc}")
+        sys.exit(1)

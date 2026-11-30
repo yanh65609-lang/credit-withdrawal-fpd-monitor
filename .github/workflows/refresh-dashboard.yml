@@ -1,0 +1,108 @@
+name: Refresh withdrawal and FPD dashboard
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-dashboard.yml'
+      - 'scripts/refresh-dashboard-data.py'
+      - 'scripts/build-dashboard-snapshot.mjs'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified data to the production dashboard
+        type: boolean
+        default: false
+  schedule:
+    - cron: '25 1 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: withdrawal-fpd-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'schedule' || vars.GUANDATA_CLOUD_REFRESH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      sha256: ${{ steps.checksum.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install GuanCLI
+        run: |
+          npm install --global @guandata/guancli@1.0.72
+          guancli version
+      - name: Validate checked-in snapshot
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/refresh-dashboard-data.py --check-snapshot
+      - name: Read and validate the two Guandata datasets
+        if: github.event_name != 'pull_request'
+        env:
+          GUANDATA_BASE_URL: ${{ secrets.GUANDATA_BASE_URL }}
+          GUANDATA_READONLY_PAT: ${{ secrets.GUANDATA_READONLY_PAT }}
+        shell: bash
+        run: |
+          if [[ -z "$GUANDATA_BASE_URL" || -z "$GUANDATA_READONLY_PAT" ]]; then
+            echo '监控异常 · 缺少观远服务地址或专用只读 PAT' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if ! guancli auth login --profile default --url "$GUANDATA_BASE_URL" --pat "$GUANDATA_READONLY_PAT" >/dev/null 2>&1; then
+            echo '监控异常 · GuanCLI 只读认证失败' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          python3 scripts/refresh-dashboard-data.py
+      - name: Build dashboard
+        run: |
+          node scripts/build-dashboard-snapshot.mjs
+          npm test
+          npm run build
+      - name: Record artifact checksum
+        id: checksum
+        run: echo "sha256=$(sha256sum dist/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish == true)
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish == true)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verify the published dashboard
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        shell: bash
+        run: |
+          for attempt in {1..6}; do
+            url="${PAGE_URL%/}/?refresh_check=${GITHUB_RUN_ID}_$attempt"
+            if curl --silent --show-error --fail --compressed --max-time 25 \
+                --header 'Cache-Control: no-cache' --output live.html "$url" &&
+                echo "$EXPECTED_SHA256  live.html" | sha256sum --check --status; then
+              printf '线上验收通过，页面与已校验的当日构建一致。\n\n[打开看板](%s)\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo '监控异常 · 线上页面暂未验收到当日构建' | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
