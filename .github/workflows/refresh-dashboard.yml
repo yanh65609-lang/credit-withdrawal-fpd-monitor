@@ -12,6 +12,10 @@ on:
         description: Publish verified data to the production dashboard
         type: boolean
         default: false
+      confirmed_early_refresh:
+        description: Both datasets finished by 09:25 Beijing, then refreshed again today
+        type: boolean
+        default: false
   schedule:
     - cron: '25 1 * * *'
 
@@ -49,6 +53,7 @@ jobs:
         env:
           GUANDATA_BASE_URL: ${{ secrets.GUANDATA_BASE_URL }}
           GUANDATA_READONLY_PAT: ${{ secrets.GUANDATA_READONLY_PAT }}
+          CONFIRMED_EARLY_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmed_early_refresh }}
         shell: bash
         run: |
           if [[ -z "$GUANDATA_BASE_URL" || -z "$GUANDATA_READONLY_PAT" ]]; then
@@ -59,7 +64,11 @@ jobs:
             echo '监控异常 · GuanCLI 只读认证失败' | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          python3 scripts/refresh-dashboard-data.py
+          if [[ "$CONFIRMED_EARLY_REFRESH" == 'true' ]]; then
+            python3 scripts/refresh-dashboard-data.py --confirmed-early-refresh
+          else
+            python3 scripts/refresh-dashboard-data.py
+          fi
       - name: Build dashboard
         run: |
           node scripts/build-dashboard-snapshot.mjs

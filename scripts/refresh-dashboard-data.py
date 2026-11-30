@@ -143,6 +143,10 @@ def log_summary(message):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check-snapshot", action="store_true", help="Validate the checked-in CSV snapshot.")
+    parser.add_argument(
+        "--confirmed-early-refresh", action="store_true",
+        help="Allow a newer same-day refresh after independently verifying that both sources finished by 09:25.",
+    )
     options = parser.parse_args()
     today = datetime.now(SHANGHAI).date()
     yesterday = today - timedelta(days=1)
@@ -159,11 +163,14 @@ def main():
             recorded = meta.get("last_exec_end_time")
             finished = datetime.fromisoformat(recorded).astimezone(SHANGHAI) if recorded else None
             source_times.append(f"{meta['name']} {finished.isoformat() if finished else '更新时间缺失'}")
-            if meta["status"] != "FINISHED" or not finished or finished.date() != today or finished > cutoff:
+            if (meta["status"] != "FINISHED" or not finished or finished.date() != today
+                    or (finished > cutoff and not options.confirmed_early_refresh)):
                 invalid.append(name)
         log_summary(" · ".join(source_times))
         if invalid:
             raise ValueError("截至北京时间 09:25 数据集更新未完成 · " + ", ".join(invalid))
+        if options.confirmed_early_refresh:
+            log_summary("手动复核已确认两份数据集在北京时间 09:25 前完成更新，本次读取当天最新快照。")
         for name, (dataset_id, _, _) in DATASETS.items():
             exports[name] = guancli("preview", dataset_id, "--limit", str(LIMIT), "-f", "csv")
             datasets[name] = inspect(exports[name], name, int(metadata[name]["rowCount"]), yesterday)
