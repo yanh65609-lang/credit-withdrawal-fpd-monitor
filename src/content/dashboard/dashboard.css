@@ -66,6 +66,7 @@ main.page[data-data-app-content="dashboard"] {
 .chart-table-panel .table th,.chart-table-panel .table td{white-space:nowrap}
 .chart-table-panel .table td{user-select:text}
 .chart-table-unit{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.chart-table-shade-key{font-size:.75rem;color:var(--secondary);white-space:nowrap}
 .chart-table-panel--pivot .table{min-width:max(100%,var(--pivot-min-width));table-layout:fixed}
 .chart-table-panel--pivot .table :is(th,td):first-child{position:sticky;z-index:2;left:0;width:96px;min-width:96px;max-width:96px;padding-inline:10px;background:var(--surface);box-shadow:1px 0 0 color-mix(in srgb,var(--border) 85%,transparent)}
 .chart-table-panel--pivot .table th:first-child{z-index:3}
@@ -73,7 +74,24 @@ main.page[data-data-app-content="dashboard"] {
 .chart-table-panel .pivot-matrix-cell{display:flex;align-items:center;justify-content:flex-end;min-height:34px;margin:-9px -8px;padding:9px 8px;font-variant-numeric:tabular-nums}
 .chart-table-panel .pivot-matrix-cell--high{background:color-mix(in srgb,#168d7a 14%,var(--surface));color:#176b5e;font-weight:650;box-shadow:inset 3px 0 #49a997}
 .chart-table-panel .pivot-matrix-cell--low{background:color-mix(in srgb,#d58b3e 12%,var(--surface));color:#875720;font-weight:600;box-shadow:inset 3px 0 #e2aa6e}
-.chart-table-panel .pivot-matrix-cell--row-scale{background:color-mix(in srgb,#168d7a var(--pivot-fill-strength),var(--surface));color:var(--text)}
+.chart-table-panel .pivot-matrix-cell--row-scale{
+  background:color-mix(in srgb,var(--pivot-row-tone) var(--pivot-fill-strength),var(--surface));
+  color:var(--pivot-row-text);
+}
+.chart-table-panel .pivot-matrix-cell--row-scale[data-tone="low"]{
+  --pivot-row-tone:#d58b3e;
+  --pivot-row-text:light-dark(#704411,#ffe5c7);
+  --pivot-row-edge:#e2aa6e;
+}
+.chart-table-panel .pivot-matrix-cell--row-scale[data-tone="high"]{
+  --pivot-row-tone:#168d7a;
+  --pivot-row-text:light-dark(#0e5349,#cdf5ea);
+  --pivot-row-edge:#49a997;
+}
+.chart-table-panel .pivot-matrix-cell--row-scale[data-endpoint]{
+  box-shadow:inset 3px 0 var(--pivot-row-edge);
+  font-weight:650;
+}
 .chart-table-copy-button{appearance:none;border:1px solid #cfd9d3;border-radius:8px;background:#fff;color:#356856;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:border-color .16s ease,background .16s ease}
 .chart-table-copy-button:hover{border-color:#78a794;background:#f3f8f5}
 @media (max-width:760px){.chart-view-header-controls{width:100%;justify-content:flex-end}.chart-table-panel .table-wrap{max-height:360px}}

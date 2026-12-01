@@ -81,9 +81,13 @@ function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
   const matrixSpan=(value,row,field)=>{
     if(rowHeatScale&&model.pivot){
       const shade=row.__rowShades[field];
+      if(shade==null||shade===0.5)return <span className="pivot-matrix-cell">{value}</span>;
+      const intensity=Math.abs(2*shade-1);
       return <span
-        className={shade==null?"pivot-matrix-cell":"pivot-matrix-cell pivot-matrix-cell--row-scale"}
-        style={shade==null?undefined:{"--pivot-fill-strength":`${6+shade*28}%`}}
+        className="pivot-matrix-cell pivot-matrix-cell--row-scale"
+        data-tone={shade<0.5?"low":"high"}
+        data-endpoint={intensity===1||undefined}
+        style={{"--pivot-fill-strength":`${Math.round(6+intensity*36)}%`}}
       >{value}</span>;
     }
     const raw=row.__rawValues?.[field];
@@ -96,7 +100,7 @@ function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
   };
   const columns=model.columns.map(({field,label,highlight})=>({field,label,...(highlight?{renderCell:(value,row)=>matrixSpan(value,row,field)}:{})}));
   return <div className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1)*108}px`}:undefined}>
-    <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-unit">行内比较，深色较高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
+    <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-shade-key">行内比较，橙低绿高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
   </div>;
 }
 function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,amountInTenThousands=false,rowHeatScale=false,chartOptions,...props}){
