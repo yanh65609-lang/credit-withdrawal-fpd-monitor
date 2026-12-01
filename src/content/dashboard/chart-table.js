@@ -107,7 +107,16 @@ function rawMetricValue(value) {
   return Number.isFinite(numeric) ? numeric : null;
 }
 
-function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands) {
+function rowShadeLevels(rawValues) {
+  const distinctValues = [...new Set(Object.values(rawValues).filter(Number.isFinite))].sort((a, b) => a - b);
+  if (distinctValues.length < 2) return {};
+  // Equal ranks share a shade, so extreme values cannot compress the middle ranks.
+  const levels = new Map(distinctValues.map((value, index) => [value, index / (distinctValues.length - 1)]));
+  return Object.fromEntries(Object.entries(rawValues).flatMap(([field, value]) =>
+    levels.has(value) ? [[field, levels.get(value)]] : []));
+}
+
+function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands, rowHeatScale) {
   const seriesValues = orderedSeriesValues(rows, series, spec.tooltipOrder ?? []);
   const periodValues = unique(rows.map(row => cleanText(row[x]))).reverse();
   const percent = isPercentField(measure, spec, [measure]);
@@ -145,6 +154,7 @@ function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands) {
     return Object.fromEntries([
       ["__rowKey", period],
       ["__rawValues", rawValues],
+      ...(rowHeatScale ? [["__rowShades", rowShadeLevels(rawValues)]] : []),
       [x, period || "--"],
       ...entries,
     ]);
@@ -159,13 +169,13 @@ function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands) {
   };
 }
 
-export function chartTableModel(rows = [], spec = {}, { inTenThousands = false } = {}) {
+export function chartTableModel(rows = [], spec = {}, { inTenThousands = false, rowHeatScale = false } = {}) {
   const x = spec.x ?? "label";
   const series = spec.series;
   const measures = unique(spec.fields?.length ? spec.fields : [spec.y]);
   if (series && measures.length) {
     const amount = inTenThousands || idrFields.has(measures[0]);
-    return { ...pivotChartTableModel(rows, spec, x, series, measures[0], amount), hasAmountValues: amount };
+    return { ...pivotChartTableModel(rows, spec, x, series, measures[0], amount, rowHeatScale), hasAmountValues: amount };
   }
   const isComposition = spec.type === "stackedBar100" && rows.some(row => row.__compositionDetails);
   const supplements = relatedSupplementFields(measures, rows, series);

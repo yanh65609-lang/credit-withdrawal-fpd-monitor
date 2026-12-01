@@ -73,6 +73,7 @@ main.page[data-data-app-content="dashboard"] {
 .chart-table-panel .pivot-matrix-cell{display:flex;align-items:center;justify-content:flex-end;min-height:34px;margin:-9px -8px;padding:9px 8px;font-variant-numeric:tabular-nums}
 .chart-table-panel .pivot-matrix-cell--high{background:color-mix(in srgb,#168d7a 14%,var(--surface));color:#176b5e;font-weight:650;box-shadow:inset 3px 0 #49a997}
 .chart-table-panel .pivot-matrix-cell--low{background:color-mix(in srgb,#d58b3e 12%,var(--surface));color:#875720;font-weight:600;box-shadow:inset 3px 0 #e2aa6e}
+.chart-table-panel .pivot-matrix-cell--row-scale{background:color-mix(in srgb,#168d7a var(--pivot-fill-strength),var(--surface));color:var(--text)}
 .chart-table-copy-button{appearance:none;border:1px solid #cfd9d3;border-radius:8px;background:#fff;color:#356856;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:border-color .16s ease,background .16s ease}
 .chart-table-copy-button:hover{border-color:#78a794;background:#f3f8f5}
 @media (max-width:760px){.chart-view-header-controls{width:100%;justify-content:flex-end}.chart-table-panel .table-wrap{max-height:360px}}

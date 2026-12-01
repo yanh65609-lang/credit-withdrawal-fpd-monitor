@@ -74,11 +74,18 @@ function copyText(text){
   textarea.value=text;textarea.style.position="fixed";textarea.style.opacity="0";document.body.appendChild(textarea);textarea.select();
   try{document.execCommand("copy");return Promise.resolve()}finally{textarea.remove()}
 }
-function ChartDataTable({rows,spec,title,inTenThousands}){
-  const model=useMemo(()=>chartTableModel(rows,spec,{inTenThousands}),[rows,spec,inTenThousands]);
+function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
+  const model=useMemo(()=>chartTableModel(rows,spec,{inTenThousands,rowHeatScale}),[rows,spec,inTenThousands,rowHeatScale]);
   const [copied,setCopied]=useState(false);
   const copy=async()=>{try{await copyText(chartTableTsv(model));setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}};
   const matrixSpan=(value,row,field)=>{
+    if(rowHeatScale&&model.pivot){
+      const shade=row.__rowShades[field];
+      return <span
+        className={shade==null?"pivot-matrix-cell":"pivot-matrix-cell pivot-matrix-cell--row-scale"}
+        style={shade==null?undefined:{"--pivot-fill-strength":`${6+shade*28}%`}}
+      >{value}</span>;
+    }
     const raw=row.__rawValues?.[field];
     const values=Object.values(row.__rawValues??{}).filter(item=>item!=null&&item!=="").map(Number).filter(Number.isFinite);
     if(raw==null||!Number.isFinite(Number(raw))||values.length<2)return <span className="pivot-matrix-cell">{value}</span>;
@@ -89,10 +96,10 @@ function ChartDataTable({rows,spec,title,inTenThousands}){
   };
   const columns=model.columns.map(({field,label,highlight})=>({field,label,...(highlight?{renderCell:(value,row)=>matrixSpan(value,row,field)}:{})}));
   return <div className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1)*108}px`}:undefined}>
-    <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
+    <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-unit">行内比较，深色较高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
   </div>;
 }
-function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,amountInTenThousands=false,chartOptions,...props}){
+function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,amountInTenThousands=false,rowHeatScale=false,chartOptions,...props}){
   const [view,setView]=useState("chart");
   const alias=field=>rateAliases[field]??field;
   const displayField=field=>/(?:Rate|Share)$/.test(alias(field))?`${alias(field)} (%)`:alias(field);
@@ -149,7 +156,7 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
     return()=>{observer.disconnect();resizeObserver.disconnect();cancelAnimationFrame(pending);clearTimeout(timer)};
   },[isRateChart,mappedRows,alignSegmentLabels]);
   const viewControl=<SegmentedControl ariaLabel={`${props.title??"图表"}展示方式`} size="compact" value={view} onChange={setView} options={[{value:"chart",label:"图表"},{value:"table",label:"表格"}]}/>;
-  return <div ref={frameRef} className={`${isRateChart?"rate-chart-frame":"chart-frame"} ${wrapperClassName}`.trim()}><BaseEvidenceChart spec={mappedSpec} rows={plotRows} chartOptions={plotOptions} headerControls={<div className="chart-view-header-controls">{headerControls}{viewControl}</div>} renderPlot={(plot,chart)=>view==="table"?<ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands}/>:renderPlot?renderPlot(plot,chart):plot} {...props}/></div>;
+  return <div ref={frameRef} className={`${isRateChart?"rate-chart-frame":"chart-frame"} ${wrapperClassName}`.trim()}><BaseEvidenceChart spec={mappedSpec} rows={plotRows} chartOptions={plotOptions} headerControls={<div className="chart-view-header-controls">{headerControls}{viewControl}</div>} renderPlot={(plot,chart)=>view==="table"?<ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>:renderPlot?renderPlot(plot,chart):plot} {...props}/></div>;
 }
 function M({id,q,title,value,note,rows}){return <MetricCard variant="card" id={id} queryId={q} title={title} value={value} description={note} sourceRows={rows}/>}
 function RateBreakdownTooltip({active,label,payload=[],sourceRows=[],overall=false,order=[]}){
@@ -299,7 +306,7 @@ function Withdrawal({rows,grain,cp}){
   const newCustomerRows=rows.filter(r=>r.credit_type==="01_首次授信"),versions=versionDistribution(newCustomerRows,grain),versionShareSpec={type:"stackedBar100",x:"label",y:"share",series:"version",yLabel:"客户占比",showValues:false,tooltipOrder:versions.versions},versionCountSpec={type:"stackedBar",x:"label",y:"count",series:"version",yLabel:"客户数",showValues:false,tooltipOrder:versions.versions};
   return <>
     <section className="metric-grid"><M id="credit" q={q} title="昨日通过量" value={num(latest?.credit_pass_customer_cnt)} note={sd(latest?.period)} rows={rows}/><M id="t0" q={q} title="T0提现申请率" value={pct(latest?.t0)} note={`申请人数 ${num(latest?.t0_withdraw_numerator)} / 授信通过人数 ${num(latest?.t0_withdraw_denominator)}`} rows={rows}/><M id="t0-loans" q={q} title="T0放款数" value={num(latest?.t0LoanCustomers)} note="关联昨日通过提现" rows={rows}/><M id="t7" q={q} title="T7提现申请率" value={pct(mature?.t7)} note={`最新成熟日 ${sd(mature?.period)}`} rows={rows}/><M id="util" q={q} title="T0额度使用率" value={pct(latest?.util)} note="申请金额 / 授信额度" rows={rows}/></section>
-    <section className="trend-section"><TrendDimensionSelector value={trendDimension} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimension(value)}} options={trendOptions}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
+    <section className="trend-section"><TrendDimensionSelector value={trendDimension} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimension(value)}} options={trendOptions}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} rowHeatScale={trendDimension==="media"} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
     <section className="trend-section"><EvidenceChart id="credit-pass-composition" queryId={q} title={trendDimension==="overall"?"授信通过人数渠道结构":`各${dimensionLabels[compositionDimension]??"分组"}授信通过人数结构`} description={`与上方T0申请率使用相同统计粒度；每期合计100%，悬浮查看各${dimensionLabels[compositionDimension]??"分组"}人数、占比及总通过人数。`} spec={compositionSpec} rows={compositionRows} sourceRows={rows} height={320} chartOptions={{tooltipContent:props=><CompositionTooltip {...props} sourceRows={compositionRows} order={compositionOrder}/>}} {...cp("credit-pass-composition")}/></section>
     <section className="trend-section"><TrendDimensionSelector value={avgCreditDimension} onChange={value=>{cp("avg-credit-limit").onVisibleSeriesChange(undefined);setAvgCreditDimension(value)}} options={trendOptions}/><EvidenceChart id="avg-credit-limit" queryId={q} title={avgCreditDimension==="overall"?"授信通过客户人均授信额度":"各分组授信通过客户人均授信额度趋势"} description="授信通过额度合计 / 授信通过客户数。" spec={avgCreditSpec} rows={avgCreditRows} sourceRows={rows} height={340} amountInTenThousands {...cp("avg-credit-limit")}/></section>
     <section className="trend-section"><TrendDimensionSelector value={utilDimension} onChange={value=>{cp("util-trend").onVisibleSeriesChange(undefined);setUtilDimension(value)}} options={trendOptions}/><EvidenceChart id="util-trend" queryId={q} title={utilDimension==="overall"?"T0额度使用率趋势":"各分组T0额度使用率趋势"} spec={utilSpec} rows={utilRows} sourceRows={rows} height={340} {...cp("util-trend")}/></section>

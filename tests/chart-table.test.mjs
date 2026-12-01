@@ -38,6 +38,26 @@ test("small percentage values stay in 0–100 chart units", () => {
   assert.equal(model.displayRows[0]["fpd0Rate (%)"], "0.50%");
 });
 
+test("row shading keeps middle ranks distinct with extreme values and excludes missing cells", () => {
+  const series = ["A", "B", "C", "D", "E", "F", "G"];
+  const periods = [
+    ["11/20", [0, 50, 51, 51, 52, 100, null]],
+    ["11/27", [60, 60, 60, 60, 60, 60, null]],
+  ];
+  const rows = periods.flatMap(([label, values]) => values.map((rate, index) => ({
+    label, segment: series[index], "rate (%)": rate,
+  })));
+  const spec = { x: "label", y: "rate (%)", series: "segment" };
+  const model = chartTableModel(rows, spec, { rowHeatScale: true });
+  const [flat, varying] = model.displayRows;
+  assert.deepEqual(flat.__rowShades, {});
+  assert.deepEqual(varying.__rowShades, {
+    __series_0: 0, __series_1: 0.25, __series_2: 0.5,
+    __series_3: 0.5, __series_4: 0.75, __series_5: 1,
+  });
+  assert.equal(chartTableTsv(model), chartTableTsv(chartTableModel(rows, spec)));
+});
+
 test("pivot tables put newest periods first and respect the requested column order", () => {
   const model = chartTableModel([
     { label: "10/30\u2060", segment: "Android", "segmentRate (%)": 51 },
