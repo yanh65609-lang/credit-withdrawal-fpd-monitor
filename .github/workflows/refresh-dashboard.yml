@@ -16,8 +16,6 @@ on:
         description: Both datasets finished by 09:25 Beijing, then refreshed again today
         type: boolean
         default: false
-  schedule:
-    - cron: '25 1 * * *'
 
 permissions:
   contents: read
@@ -28,7 +26,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'schedule' || vars.GUANDATA_CLOUD_REFRESH_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     outputs:
@@ -78,12 +75,12 @@ jobs:
         id: checksum
         run: echo "sha256=$(sha256sum dist/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish == true)
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
         with:
           path: dist
 
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish == true)
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 6
