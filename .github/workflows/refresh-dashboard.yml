@@ -16,6 +16,9 @@ on:
         description: Both datasets finished by 09:25 Beijing, then refreshed again today
         type: boolean
         default: false
+  schedule:
+    - cron: '25 9 * * *'
+      timezone: 'Asia/Shanghai'
 
 permissions:
   contents: read
@@ -75,12 +78,12 @@ jobs:
         id: checksum
         run: echo "sha256=$(sha256sum dist/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 6
