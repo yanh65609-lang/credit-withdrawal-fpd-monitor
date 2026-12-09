@@ -26,7 +26,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
   {id:'reg_date',label:'日期范围',field:'reg_date',mode:'through',defaultValue:registrationDates.join('..'),queryIds:['registration_monitor']},
   {id:'registration_platform',label:'平台',field:'platform',multiple:true,defaultValue:[],queryIds:['registration_monitor']},
   {id:'registration_media',label:'媒体渠道',field:'media',multiple:true,defaultValue:[],queryIds:['registration_monitor']},
-  {id:'campaign',label:'Campaign',field:'campaign',multiple:true,defaultValue:[],queryIds:['registration_monitor']},
+  {id:'campaign',label:'Campaign',field:'campaign',multiple:true,searchable:true,defaultValue:[],queryIds:['registration_monitor']},
   {id:'credit_pass_date',label:'日期范围',field:'credit_pass_date',mode:'through',defaultValue:`${dates[0]}..${dates.at(-1)}`},
   {id:'original_product',label:'原始产品',field:'original_product',multiple:true,defaultValue:[]},
   {id:'product',label:'产品',field:'product',multiple:true,defaultValue:[]},{id:'risk_level',label:'风险等级',field:'risk_level',multiple:true,defaultValue:[]},

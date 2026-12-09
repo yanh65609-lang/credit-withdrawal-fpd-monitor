@@ -135,7 +135,8 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
       formatValue={value=>value==null?"—":`${Number(value).toFixed(2)} 万 IDR`}/>,
   }:chartOptions;
   const frameRef=useRef(null);
-  const alignSegmentLabels=props.id==="withdraw"&&Boolean(spec.series);
+  const alignLabels=(props.id==="withdraw"&&Boolean(spec.series))
+    || ["registration-trend","registration-t0-trend","registration-t7-trend"].includes(props.id);
   useEffect(()=>{
     if(!isRateChart||!frameRef.current)return;
     const fix=()=>{
@@ -154,7 +155,7 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
           label.style.transform="none";
         }));
       }
-      if(alignSegmentLabels)alignTrendLabels(frameRef.current);
+      if(alignLabels)alignTrendLabels(frameRef.current);
     };
     fix();
     let pending=0,timer=0;
@@ -164,7 +165,7 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
     const resizeObserver=new ResizeObserver(schedule);resizeObserver.observe(frameRef.current);
     schedule();
     return()=>{observer.disconnect();resizeObserver.disconnect();cancelAnimationFrame(pending);clearTimeout(timer)};
-  },[isRateChart,mappedRows,alignSegmentLabels]);
+  },[isRateChart,mappedRows,alignLabels]);
   const viewControl=<SegmentedControl ariaLabel={`${props.title??"图表"}展示方式`} size="compact" value={view} onChange={setView} options={[{value:"chart",label:"图表"},{value:"table",label:"表格"}]}/>;
   return <div ref={frameRef} className={`${isRateChart?"rate-chart-frame":"chart-frame"} ${wrapperClassName}`.trim()}><BaseEvidenceChart
     spec={mappedSpec} rows={plotRows} chartOptions={plotOptions}

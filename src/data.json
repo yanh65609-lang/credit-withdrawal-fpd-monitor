@@ -2,7 +2,7 @@
   "id": "credit-withdrawal-fpd-monitor-clear-defaults-v1",
   "surface": "dashboard",
   "title": "授信后提现与FPD监控",
-  "generatedAt": "2026-12-09T02:14:09.134Z",
+  "generatedAt": "2026-12-09T02:15:56.729Z",
   "status": "reviewed",
   "buildStatus": "complete",
   "filters": [
@@ -41,6 +41,7 @@
       "label": "Campaign",
       "field": "campaign",
       "multiple": true,
+      "searchable": true,
       "defaultValue": [],
       "queryIds": [
         "registration_monitor"
