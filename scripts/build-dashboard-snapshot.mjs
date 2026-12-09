@@ -34,6 +34,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
   {id:'product',label:'产品',field:'product',multiple:true,defaultValue:[]},{id:'risk_level',label:'风险等级',field:'risk_level',multiple:true,defaultValue:[]},
   {id:'credit_type',label:'授信类型',field:'credit_type',multiple:true,defaultValue:[]},{id:'is_t0_registration',label:'是否T0注册',field:'is_t0_registration',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor']},{id:'platform',label:'手机系统',field:'platform',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','loan_fpd_monitor']},{id:'app_version',label:'App版本',field:'app_version',multiple:true,defaultValue:[]},
   {id:'media',label:'媒体渠道',field:'media',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','loan_fpd_monitor']},
+  {id:'marketing_grade',label:'营销评级',field:'marketing_grade',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor']},
   {id:'loan_type',label:'首复借',field:'loan_type',multiple:true,defaultValue:[],queryIds:['loan_fpd_monitor']}],queries:{
   filter_options:{rows:filterRows,source:{label:'筛选项升序辅助维度',metricDefinitions:[]}},
   registration_monitor:{rows:registrationRows,source:{label:'注册交单率监控（T0/T7） · 观远每日聚合',files:[registrationInput],metricDefinitions:[
@@ -45,6 +46,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
   ]}},
   withdrawal_monitor:{rows:withdrawalRows,source:{label:'withdrawal.csv · 授信后提现每日聚合',files:[withdrawalInput],metricDefinitions:[
     {label:'T0/T7提现申请率',definition:'窗口内首笔提现申请客户数 / 授信通过客户数；T7仅成熟客群进入分母。'},
+    {label:'营销评级',definition:'按授信申请号匹配该笔授信通过时的评级。Android 取营销模型档位，iOS 取风险额度档位。2026/12/04 之前为未评级，其后未匹配到 A/B/C 的记录归 FF。'},
     {label:'T0额度使用率',definition:'T0第一笔提现申请金额 / 对应授信额度。'},
     {label:'授信通过客户人均授信额度',definition:'授信通过额度合计 / 授信通过客户数。'},
     {label:'T0提现申请客户人均授信额度',definition:'T0提现申请客户对应授信额度合计 / T0提现申请客户数。'},

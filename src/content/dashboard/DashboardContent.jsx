@@ -12,7 +12,9 @@ const tabs=[
   {id:"withdrawal",label:"02_T0/T7提现率",previousLabels:["01_T0/T7提现率"]},
   {id:"fpd",label:"03_提现订单及FPD",previousLabels:["02_提现订单及FPD"]},
 ],baseFilterIds=["credit_pass_date","original_product","product","app_version","credit_type","risk_level","platform","media"];
-const entryResetFilterIds=[...baseFilterIds,"is_t0_registration","loan_type",...registrationFilterIds];
+const withdrawalFilterIds=[...baseFilterIds,"is_t0_registration","marketing_grade"];
+const entryResetFilterIds=[...withdrawalFilterIds,"loan_type",...registrationFilterIds];
+const marketingGradeOrder=["A","B","C","FF","未评级"];
 const riskOrder=["RG0","RG1","RG2","RG3","RG4","RG5","RG6","RG7"],creditLimitOrder=["200万及以上","180万","150万","120万","100万","80万","60万","50万","40万","30万"];
 const platformOrder=["Android","iOS","未知"],mediaOrder=["ASA","Facebook","Google","Organic","Tiktok","其他","空值"],originalProductOrder=["CL_01","CL_03","CL_04","CL_05","CL_06","CL_07","CL_08"],productOrder=["等本","小等本","灵活产品","营销产品","其他产品"],loanTypeOrder=["首借","复借"],utilizationOrder=["100%以下","100%及以上","额度缺失"];
 const stablePalette=["#1296db","#e87500","#61c998","#979500","#8b7cf6","#e35d8f","#4f78d1","#42a383","#d7a441","#bd7fa3","#6ea6c8","#527f73","#ef6a5b","#7b8da8","#9c6ade","#2f9c95","#c47a38","#5e8c45","#b85c76","#6f6f9f","#58a6a6","#a66c3f","#7c8f3b","#8d6b94"];
@@ -37,7 +39,7 @@ function fs(a){const names=["loan_order_cnt","loan_customer_cnt","loan_amt_sum",
 const periods=(r,g,s)=>groups(r,g).map(([p,a])=>({period:p,label:cd(p),...s(a)}));
 const rateAliases={t0:"t0Rate",t7:"t7Rate",util:"utilizationRate",rate:"segmentRate",fa0:"fpd0AmountRate",fa3:"fpd3AmountRate",share:"segmentShare"};
 const dateScopedFilterIds=["original_product","risk_level","app_version"];
-const unscopedFilterIds=["is_t0_registration","credit_type"];
+const unscopedFilterIds=["is_t0_registration","credit_type","marketing_grade"];
 const sortedFilterIds=[...dateScopedFilterIds,...unscopedFilterIds];
 function Filters(props){
   const {queries,values,filters}=props;
@@ -56,7 +58,9 @@ function Filters(props){
       }
     }
     return {...queries,...Object.fromEntries(Object.entries(options).map(([field,entries])=>[
-      `date_options_${field}`,{rows:[...entries].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(value=>({[field]:value}))}
+      `date_options_${field}`,{rows:(field==="marketing_grade"
+        ?fixedDimensionOrder([...entries],marketingGradeOrder)
+        :[...entries].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))).map(value=>({[field]:value}))}
     ]))};
   },[queries,range,fpd]);
   const scopedFilters=useMemo(()=>filters.map(filter=>sortedFilterIds.includes(filter.id)?{...filter,queryIds:[`date_options_${filter.id}`]}:filter),[filters]);
@@ -232,7 +236,7 @@ function creditPassCompositionWide(rows,grain,dim,order=[]){return groups(rows,g
   const details=Object.fromEntries(ordered.map(value=>{const count=sum(a.filter(r=>String(dimensionValue(r,dim)).replace(/^\d+_/i,"")===value),"credit_pass_customer_cnt");return[value,{count,total}]}));
   return{label:cd(d),total,__compositionDetails:details,...Object.fromEntries(ordered.map(value=>[value,total?((details[value].count/total)*100):0]))};
 }).filter(row=>Object.keys(row.__compositionDetails).length>0)}
-const dimensionLabels={platform:"平台",media:"媒体",original_product:"原始产品",product:"产品",app_version:"App版本",risk_level:"RG",credit_limit_bucket:"授信额度桶",credit_type:"授信类型"};
+const dimensionLabels={platform:"平台",media:"媒体",original_product:"原始产品",product:"产品",app_version:"App版本",risk_level:"RG",credit_limit_bucket:"授信额度桶",credit_type:"授信类型",marketing_grade:"营销评级"};
 // New customers naturally concentrate on the latest app version, so version mix is
 // observational context rather than an actionable explanation of daily T0 movement.
 const attributionDimensions=["platform","media","original_product","product","risk_level","credit_limit_bucket"];
@@ -323,10 +327,10 @@ export function DashboardContent(){
   }
   const fpd=activeTabId==="fpd";
   const q=fpd?"loan_fpd_monitor":"withdrawal_monitor";
-  const filterIds=fpd?[...baseFilterIds,"loan_type"]:[...baseFilterIds,"is_t0_registration"];
+  const filterIds=fpd?[...baseFilterIds,"loan_type"]:withdrawalFilterIds;
   const fields=fpd
     ?["credit_pass_date","loan_date","loan_type","credit_type","original_product","product","app_version","risk_level","platform","media","loan_utilization_bucket"]
-    :["credit_pass_date","credit_type","is_t0_registration","original_product","product","app_version","risk_level","platform","media","credit_limit_bucket","t0_utilization_bucket"];
+    :["credit_pass_date","credit_type","is_t0_registration","original_product","product","app_version","risk_level","platform","media","credit_limit_bucket","t0_utilization_bucket","marketing_grade"];
   const rows=reviewedRows(q,fields);
   return <>
     <Filters sticky clearLabel="清除筛选" filters={snapshot.filters.filter(f=>filterIds.includes(f.id))} queries={queries}
@@ -344,7 +348,8 @@ function Withdrawal({rows,grain,cp}){
   const [trendDimension,setTrendDimension]=useState("overall"),[utilDimension,setUtilDimension]=useState("overall"),[avgCreditDimension,setAvgCreditDimension]=useState("overall"),[avgLoanDimension,setAvgLoanDimension]=useState("overall");
   const q="withdrawal_monitor",p=periods(rows,grain,ws),daily=periods(rows,"day",ws),latest=daily.at(-1),mature=daily.filter(x=>x.t7_withdraw_denominator>0).at(-1);
   const trendOptions=[{value:"overall",label:"整体"},{value:"platform",label:"平台"},{value:"media",label:"媒体"},{value:"original_product",label:"原始产品"},{value:"product",label:"产品"},{value:"app_version",label:"App版本"},{value:"risk_level",label:"RG"},{value:"credit_limit_bucket",label:"授信额度桶"}];
-  const orderFor=dim=>dim==="platform"?platformOrder:dim==="media"?mediaOrder:dim==="original_product"?originalProductOrder:dim==="product"?productOrder:dim==="risk_level"?riskOrder:dim==="credit_limit_bucket"?creditLimitOrder:undefined;
+  const t0TrendOptions=[...trendOptions,{value:"marketing_grade",label:dimensionLabels.marketing_grade}];
+  const orderFor=dim=>dim==="platform"?platformOrder:dim==="media"?mediaOrder:dim==="original_product"?originalProductOrder:dim==="product"?productOrder:dim==="risk_level"?riskOrder:dim==="credit_limit_bucket"?creditLimitOrder:dim==="marketing_grade"?marketingGradeOrder:undefined;
   const trendOrder=orderFor(trendDimension);
   const trendRows=trendDimension==="overall"?p.map(row=>({...row,"T0 (%)":row.t0,"T7 (%)":row.t7})):segmentedTrend(rows,grain,trendDimension,ws,"t0");
   const trendSpec=trendDimension==="overall"?{type:"line",x:"label",y:"T0 (%)",fields:["T0 (%)","T7 (%)"],yLabel:"提现申请率",showValues:true,legend:{labels:{"T0 (%)":"T0提现申请率","T7 (%)":"T7提现申请率"}}}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0提现申请率",showValues:true,tooltipOrder:trendOrder};
@@ -361,7 +366,7 @@ function Withdrawal({rows,grain,cp}){
   const newCustomerRows=rows.filter(r=>r.credit_type==="01_首次授信"),versions=versionDistribution(newCustomerRows,grain),versionShareSpec={type:"stackedBar100",x:"label",y:"share",series:"version",yLabel:"客户占比",showValues:false,tooltipOrder:versions.versions},versionCountSpec={type:"stackedBar",x:"label",y:"count",series:"version",yLabel:"客户数",showValues:false,tooltipOrder:versions.versions};
   return <>
     <section className="metric-grid"><M id="credit" q={q} title="昨日通过量" value={num(latest?.credit_pass_customer_cnt)} note={sd(latest?.period)} rows={rows}/><M id="t0" q={q} title="T0提现申请率" value={pct(latest?.t0)} note={`申请人数 ${num(latest?.t0_withdraw_numerator)} / 授信通过人数 ${num(latest?.t0_withdraw_denominator)}`} rows={rows}/><M id="t0-loans" q={q} title="T0放款数" value={num(latest?.t0LoanCustomers)} note="关联昨日通过提现" rows={rows}/><M id="t7" q={q} title="T7提现申请率" value={pct(mature?.t7)} note={`最新成熟日 ${sd(mature?.period)}`} rows={rows}/><M id="util" q={q} title="T0额度使用率" value={pct(latest?.util)} note="申请金额 / 授信额度" rows={rows}/></section>
-    <section className="trend-section"><TrendDimensionSelector value={trendDimension} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimension(value)}} options={trendOptions}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} rowHeatScale={trendDimension==="media"} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
+    <section className="trend-section"><TrendDimensionSelector value={trendDimension} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimension(value)}} options={t0TrendOptions}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} rowHeatScale={trendDimension==="media"||trendDimension==="marketing_grade"} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
     <section className="trend-section"><EvidenceChart id="credit-pass-composition" queryId={q} title={trendDimension==="overall"?"授信通过人数渠道结构":`各${dimensionLabels[compositionDimension]??"分组"}授信通过人数结构`} description={`与上方T0申请率使用相同统计粒度；每期合计100%，悬浮查看各${dimensionLabels[compositionDimension]??"分组"}人数、占比及总通过人数。`} spec={compositionSpec} rows={compositionRows} sourceRows={rows} height={320} chartOptions={{tooltipContent:props=><CompositionTooltip {...props} sourceRows={compositionRows} order={compositionOrder}/>}} {...cp("credit-pass-composition")}/></section>
     <section className="trend-section"><TrendDimensionSelector value={avgCreditDimension} onChange={value=>{cp("avg-credit-limit").onVisibleSeriesChange(undefined);setAvgCreditDimension(value)}} options={trendOptions}/><EvidenceChart id="avg-credit-limit" queryId={q} title={avgCreditDimension==="overall"?"授信通过客户人均授信额度":"各分组授信通过客户人均授信额度趋势"} description="授信通过额度合计 / 授信通过客户数。" spec={avgCreditSpec} rows={avgCreditRows} sourceRows={rows} height={340} amountInTenThousands {...cp("avg-credit-limit")}/></section>
     <section className="trend-section"><TrendDimensionSelector value={utilDimension} onChange={value=>{cp("util-trend").onVisibleSeriesChange(undefined);setUtilDimension(value)}} options={trendOptions}/><EvidenceChart id="util-trend" queryId={q} title={utilDimension==="overall"?"T0额度使用率趋势":"各分组T0额度使用率趋势"} spec={utilSpec} rows={utilRows} sourceRows={rows} height={340} {...cp("util-trend")}/></section>

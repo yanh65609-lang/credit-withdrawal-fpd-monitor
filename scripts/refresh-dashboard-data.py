@@ -58,7 +58,7 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
     else:
         required.update({"credit_type", "product", "risk_level", "app_version"})
         required.update({"loan_type", "loan_utilization_bucket"} if name == "fpd" else
-                        {"is_t0_registration", "credit_limit_bucket", "t0_utilization_bucket"})
+                        {"is_t0_registration", "credit_limit_bucket", "t0_utilization_bucket", "marketing_grade"})
     missing = required.difference(parsed.fieldnames or ())
     if missing:
         raise ValueError(f"{name} 缺少字段 {', '.join(sorted(missing))}")
@@ -70,6 +70,8 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
             raise ValueError(f"{name} 第 {count} 行字段错位")
         day = date.fromisoformat(row[date_key])
         dates.add(day)
+        if name == "withdrawal" and row["marketing_grade"] not in {"A", "B", "C", "FF", "未评级"}:
+            raise ValueError(f"withdrawal {day} 营销评级无效")
         try:
             values = {field: Decimal(row[field]) for field in fields}
         except ArithmeticError as exc:
