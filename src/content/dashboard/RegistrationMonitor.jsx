@@ -98,6 +98,7 @@ function RegistrationTooltip({ active, label, payload = [], rows, shownMetrics, 
 
 function RegistrationTrend({ id, title, rows, sourceRows, shownMetrics, dimension, chartProps, EvidenceChart, copyText }) {
   const grouped = dimension !== "overall";
+  const showT0Heatmap = grouped && shownMetrics[0] === metrics[0];
   const fields = shownMetrics.map(metric => metric.rate);
   const labels = Object.fromEntries(shownMetrics.map(metric => [metric.rate, metric.title]));
   const colors = Object.fromEntries(shownMetrics.map(metric => [`${metric.rate} (%)`, metric.color]));
@@ -118,8 +119,9 @@ function RegistrationTrend({ id, title, rows, sourceRows, shownMetrics, dimensio
   };
   return <EvidenceChart id={id} queryId={q} title={title} description={description || undefined}
     spec={spec} rows={plotRows} sourceRows={sourceRows} height={340}
+    rowHeatScale={showT0Heatmap}
     chartOptions={{ tooltipContent: props => <RegistrationTooltip {...props} rows={plotRows} shownMetrics={shownMetrics} grouped={grouped} /> }}
-    renderTable={() => <RegistrationTable key={dimension} rows={rows} shownMetrics={shownMetrics}
+    renderTable={showT0Heatmap ? undefined : () => <RegistrationTable key={dimension} rows={rows} shownMetrics={shownMetrics}
       dimension={dimension} title={title} copyText={copyText} />}
     {...chartProps(id)} />;
 }
