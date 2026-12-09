@@ -128,43 +128,36 @@ function RegistrationTrend({ id, title, rows, sourceRows, shownMetrics, dimensio
     {...chartProps(id)} />;
 }
 
-function RegistrationDistribution({ rows, sourceRows, dimension, chartProps, EvidenceChart, copyText }) {
-  const [copied, setCopied] = useState(false);
-  const title = "各分组注册人数分布";
-  const columns = [
-    { field: "period", label: "统计周期" },
-    { field: "segment", label: "分组" },
-    { field: "registration_customer_cnt", label: "注册人数" },
-    { field: "share", label: "人数占比" },
-    { field: "period_total", label: "本期总人数" },
-  ];
-  const displayRows = registrationDistribution(rows)
-    .sort((a, b) => b.period.localeCompare(a.period) || a.segment.localeCompare(b.segment, undefined, { numeric: true }))
-    .map(row => ({ ...row, period: displayPeriod(row.period),
-      rowId: `${row.period}:${row.segment}`, share: percent(row.registration_share),
-      label: `${displayPeriod(row.period)}\u2060` }));
+function RegistrationDistribution({ rows, sourceRows, dimension, chartProps, EvidenceChart }) {
   const order = fixedDimensionOrder(rows.map(row => row.segment), dimensionOrders[dimension] ?? []);
-  const copy = async () => {
-    try {
-      await copyText([columns.map(column => column.label),
-        ...displayRows.map(row => columns.map(column => row[column.field] ?? "—"))]
-        .map(line => line.join("\t")).join("\n"));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch { setCopied(false); }
+  const periods = new Map();
+  for (const row of registrationDistribution(rows)) {
+    const period = periods.get(row.period) ?? {
+      label: displayPeriod(row.period), total: row.period_total, details: {},
+      ...Object.fromEntries(order.map(segment => [segment, 0])),
+    };
+    period[row.segment] = row.registration_share * 100;
+    period.details[row.segment] = row.registration_customer_cnt;
+    periods.set(row.period, period);
+  }
+  const plotRows = [...periods].sort(([a], [b]) => a.localeCompare(b)).map(([, row]) => row);
+  const tooltip = ({ active, label, payload = [] }) => {
+    if (!active || !payload.length) return null;
+    const row = payload[0].payload;
+    return <div className="chart-tooltip dashboard-rate-tooltip">
+      <strong>{label}</strong>
+      {order.filter(segment => row.details[segment] != null).map(segment =>
+        <span key={segment}><span>{segment}</span>
+          <b>{percent(row[segment] / 100)}<small>{number(row.details[segment])} / {number(row.total)}</small></b>
+        </span>)}
+    </div>;
   };
-  return <EvidenceChart id="registration-t7-trend" queryId={q} title={title}
-    description="按当前筛选统计各组注册人数；人数占比为该组人数除以本期总人数。"
-    spec={{ type: "stackedBar", x: "label", y: "registration_customer_cnt", series: "segment",
-      yLabel: "注册人数", tooltipOrder: order }}
-    rows={[...displayRows].reverse()} sourceRows={sourceRows} height={340}
-    renderTable={() => <div className="chart-table-panel">
-      <DataTable rows={displayRows} columns={columns} rowKey="rowId" caption={title}
-        compactNumbers={false} searchable={displayRows.length > 8}
-        toolbarControls={<button type="button" className="chart-table-copy-button" onClick={copy}>
-          {copied ? "已复制" : "复制表格"}
-        </button>} />
-    </div>}
+  return <EvidenceChart id="registration-t7-trend" queryId={q} title="注册人数结构"
+    spec={{ type: "stackedBar100", x: "label", y: order[0] ?? "share", fields: order,
+      yLabel: "注册人数占比", showValues: false, tooltipOrder: order,
+      legend: { labels: Object.fromEntries(order.map(segment => [segment, segment])) } }}
+    rows={plotRows} sourceRows={sourceRows} height={320}
+    chartOptions={{ tooltipContent: tooltip }}
     {...chartProps("registration-t7-trend")} />;
 }
 
