@@ -101,3 +101,16 @@ export function registrationPeriods(rows, grain, dimension, incompletePeriods) {
       ...registrationRates(entries, !incompletePeriods.has(period)),
     })));
 }
+
+export function registrationDistribution(rows) {
+  const totals = new Map();
+  for (const row of rows) {
+    totals.set(row.period, (totals.get(row.period) ?? 0) + row.registration_customer_cnt);
+  }
+  return rows.map(row => ({
+    ...row,
+    registration_share: totals.get(row.period) > 0
+      ? row.registration_customer_cnt / totals.get(row.period) : null,
+    period_total: totals.get(row.period),
+  }));
+}

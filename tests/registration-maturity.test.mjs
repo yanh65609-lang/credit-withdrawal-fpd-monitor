@@ -4,6 +4,7 @@ import {
   registrationMaturity,
   registrationPeriods,
   registrationSummary,
+  registrationDistribution,
 } from "../src/content/dashboard/registration-data.js";
 
 function row(date, platform, registered, mature, t0, t7) {
@@ -18,6 +19,18 @@ function row(date, platform, registered, mature, t0, t7) {
     t7_submit_numerator: t7,
   };
 }
+
+test("registration distribution retains immature periods and divides by each visible period total", () => {
+  const source = [row("2026-12-04", "Android", 8, 0, 3, 0),
+    row("2026-12-04", "iOS", 2, 0, 1, 0), row("2026-11-27", "Android", 5, 5, 2, 4)];
+  const maturity = registrationMaturity(source, "week", "all");
+  const result = registrationDistribution(registrationPeriods(source, "week", "platform", maturity.incompletePeriods));
+  const latest = result.filter(row => row.period === "2026-12-04");
+  assert.equal(latest.length, 2);
+  assert.deepEqual(latest.map(row => row.registration_share), [0.8, 0.2]);
+  assert.ok(latest.every(row => row.period_total === 10 && row.t7SubmitRate === null));
+  assert.equal(result.find(row => row.period === "2026-11-27").registration_share, 1);
+});
 
 test("T7 maturity uses all segments and every source date in the visible period", () => {
   const selected = row("2026-12-04", "Android", 4, 4, 2, 3);

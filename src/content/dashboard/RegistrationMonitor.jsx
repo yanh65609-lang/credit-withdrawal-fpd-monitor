@@ -4,6 +4,7 @@ import { fixedDimensionOrder } from "./dimension-order.js";
 import { displayPeriod } from "./period-granularity.js";
 import {
   registrationBucketOrder,
+  registrationDistribution,
   registrationMaturity,
   registrationPeriods,
   registrationQueryId,
@@ -127,6 +128,46 @@ function RegistrationTrend({ id, title, rows, sourceRows, shownMetrics, dimensio
     {...chartProps(id)} />;
 }
 
+function RegistrationDistribution({ rows, sourceRows, dimension, chartProps, EvidenceChart, copyText }) {
+  const [copied, setCopied] = useState(false);
+  const title = "各分组注册人数分布";
+  const columns = [
+    { field: "period", label: "统计周期" },
+    { field: "segment", label: "分组" },
+    { field: "registration_customer_cnt", label: "注册人数" },
+    { field: "share", label: "人数占比" },
+    { field: "period_total", label: "本期总人数" },
+  ];
+  const displayRows = registrationDistribution(rows)
+    .sort((a, b) => b.period.localeCompare(a.period) || a.segment.localeCompare(b.segment, undefined, { numeric: true }))
+    .map(row => ({ ...row, period: displayPeriod(row.period),
+      rowId: `${row.period}:${row.segment}`, share: percent(row.registration_share),
+      label: `${displayPeriod(row.period)}\u2060` }));
+  const order = fixedDimensionOrder(rows.map(row => row.segment), dimensionOrders[dimension] ?? []);
+  const copy = async () => {
+    try {
+      await copyText([columns.map(column => column.label),
+        ...displayRows.map(row => columns.map(column => row[column.field] ?? "—"))]
+        .map(line => line.join("\t")).join("\n"));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch { setCopied(false); }
+  };
+  return <EvidenceChart id="registration-t7-trend" queryId={q} title={title}
+    description="按当前筛选统计各组注册人数；人数占比为该组人数除以本期总人数。"
+    spec={{ type: "stackedBar", x: "label", y: "registration_customer_cnt", series: "segment",
+      yLabel: "注册人数", tooltipOrder: order }}
+    rows={[...displayRows].reverse()} sourceRows={sourceRows} height={340}
+    renderTable={() => <div className="chart-table-panel">
+      <DataTable rows={displayRows} columns={columns} rowKey="rowId" caption={title}
+        compactNumbers={false} searchable={displayRows.length > 8}
+        toolbarControls={<button type="button" className="chart-table-copy-button" onClick={copy}>
+          {copied ? "已复制" : "复制表格"}
+        </button>} />
+    </div>}
+    {...chartProps("registration-t7-trend")} />;
+}
+
 export function RegistrationMonitor({
   sourceRows, rows, grain, dateSelection, chartProps, EvidenceChart, TrendDimensionSelector, copyText,
 }) {
@@ -147,7 +188,7 @@ export function RegistrationMonitor({
   ];
   const trends = dimension === "overall"
     ? [{ id: "registration-trend", title: "T0 / T7交单率趋势", shownMetrics: metrics }]
-    : metrics.map(metric => ({
+    : [metrics[0]].map(metric => ({
       id: metric === metrics[0] ? "registration-t0-trend" : "registration-t7-trend",
       title: `各分组${metric.title}趋势`,
       shownMetrics: [metric],
@@ -173,6 +214,8 @@ export function RegistrationMonitor({
         <TrendDimensionSelector value={dimension} onChange={changeDimension} options={dimensions} />
         {trends.map(trend => <RegistrationTrend key={trend.id} {...trend} rows={trendRows}
           sourceRows={rows} dimension={dimension} chartProps={chartProps} EvidenceChart={EvidenceChart} copyText={copyText} />)}
+        {dimension !== "overall" && <RegistrationDistribution rows={trendRows} sourceRows={rows}
+          dimension={dimension} chartProps={chartProps} EvidenceChart={EvidenceChart} copyText={copyText} />}
       </section>
     </> : <p className="empty-state">当前筛选范围没有注册数据。</p>}
   </>;
