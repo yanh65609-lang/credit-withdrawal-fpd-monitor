@@ -6,10 +6,12 @@ $downloadDir = 'C:\Users\yanhan\Downloads'
 $dataDir = Join-Path $projectDir 'data'
 $withdrawalFile = Join-Path $dataDir 'withdrawal.csv'
 $fpdFile = Join-Path $dataDir 'fpd.csv'
+$registrationFile = Join-Path $dataDir 'registration.csv'
 $finalHtml = Join-Path $workspaceDir '授信后提现与FPD监控_最终版.html'
 $logFile = Join-Path $projectDir 'refresh-dashboard.log'
 $withdrawalDs = 'xb904dccda30f4b37bdde470'
 $fpdDs = 'xcdf56cdcf3204513a04e131'
+$registrationDs = 'cf367ee4751eb4a07a1052cb'
 $gitExe = 'C:\Users\yanhan\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\git\cmd\git.exe'
 $guancliCmd = 'C:\Users\yanhan\AppData\Roaming\npm\guancli.cmd'
 
@@ -56,6 +58,7 @@ try {
     $oldFpdMax = Get-MaxDate $fpdFile 'loan_date'
     $tempWithdrawal = Join-Path $downloadDir ('export4-' + [guid]::NewGuid().ToString('N') + '.csv')
     $tempFpd = Join-Path $downloadDir ('export5-' + [guid]::NewGuid().ToString('N') + '.csv')
+    $tempRegistration = Join-Path $downloadDir ('registration-' + [guid]::NewGuid().ToString('N') + '.csv')
 
     $withdrawCommand = '""{0}" ds preview {1} --limit 60000 -f csv > "{2}""' -f $guancliCmd,$withdrawalDs,$tempWithdrawal
     & $env:ComSpec /d /s /c $withdrawCommand
@@ -63,13 +66,20 @@ try {
     $fpdCommand = '""{0}" ds preview {1} --limit 60000 -f csv > "{2}""' -f $guancliCmd,$fpdDs,$tempFpd
     & $env:ComSpec /d /s /c $fpdCommand
     if ($LASTEXITCODE -ne 0) { throw 'FPD数据导出失败。' }
+    $registrationCommand = '""{0}" ds preview {1} --limit 60000 -f csv > "{2}""' -f $guancliCmd,$registrationDs,$tempRegistration
+    & $env:ComSpec /d /s /c $registrationCommand
+    if ($LASTEXITCODE -ne 0) { throw '注册交单数据导出失败。' }
 
     $withdrawalCount = Assert-Export $tempWithdrawal 'credit_pass_date' @('credit_pass_date','risk_level','product','app_version','platform','is_t0_registration','credit_limit_bucket','credit_pass_customer_cnt','credit_pass_limit_amt_sum','t0_withdraw_numerator','t7_withdraw_numerator','t0_withdraw_utilization_denominator','t0_loan_amt_sum','t0_loan_customer_cnt')
     $fpdCount = Assert-Export $tempFpd 'loan_date' @('loan_date','risk_level','product','app_version','platform','loan_order_cnt','fpd0_numerator','fpd10_numerator')
     $newWithdrawalMax = Get-MaxDate $tempWithdrawal 'credit_pass_date'
     $newFpdMax = Get-MaxDate $tempFpd 'loan_date'
+    $newRegistrationMax = Get-MaxDate $tempRegistration 'reg_date'
+    if (-not $newRegistrationMax -or $newRegistrationMax -ne $newWithdrawalMax) {
+        throw "注册交单日期 $newRegistrationMax 与提现申请日期 $newWithdrawalMax 不一致。"
+    }
 
-    & $gitExe diff --quiet -- data/withdrawal.csv data/fpd.csv src/data.json src/content/dashboard/DashboardContent.jsx src/content/dashboard/chart-table.js src/content/dashboard/period-granularity.js src/content/dashboard/dashboard.css dist/index.html scripts/build-dashboard-snapshot.mjs scripts/refresh-github-pages.ps1 tests/chart-table.test.mjs tests/period-granularity.test.mjs
+    & $gitExe diff --quiet -- data/withdrawal.csv data/fpd.csv data/registration.csv src/data.json src/content/dashboard dist/index.html scripts/build-dashboard-snapshot.mjs scripts/refresh-github-pages.ps1 tests/chart-table.test.mjs tests/period-granularity.test.mjs tests/registration-maturity.test.mjs
     $hasUnpublishedChanges = ($LASTEXITCODE -ne 0)
 
     if (($oldWithdrawalMax -and $newWithdrawalMax -lt $oldWithdrawalMax) -or
@@ -81,15 +91,21 @@ try {
                          (Get-FileHash -LiteralPath $withdrawalFile -Algorithm SHA256).Hash
     $fpdChanged = (Get-FileHash -LiteralPath $tempFpd -Algorithm SHA256).Hash -ne
                   (Get-FileHash -LiteralPath $fpdFile -Algorithm SHA256).Hash
+    $registrationChanged = (-not (Test-Path -LiteralPath $registrationFile)) -or
+        ((Get-FileHash -LiteralPath $tempRegistration -Algorithm SHA256).Hash -ne
+         (Get-FileHash -LiteralPath $registrationFile -Algorithm SHA256).Hash)
 
-    if ((-not $withdrawalChanged) -and (-not $fpdChanged) -and (-not $hasUnpublishedChanges)) {
-        Remove-Item -LiteralPath $tempWithdrawal, $tempFpd -Force
-        Write-Log "底表内容无变化，保留线上版本。提现=$newWithdrawalMax，FPD=$newFpdMax。"
+    if ((-not $withdrawalChanged) -and (-not $fpdChanged) -and (-not $registrationChanged) -and (-not $hasUnpublishedChanges)) {
+        Remove-Item -LiteralPath $tempWithdrawal, $tempFpd, $tempRegistration -Force
+        Write-Log "底表内容无变化，保留线上版本。提现=$newWithdrawalMax，FPD=$newFpdMax，注册交单=$newRegistrationMax。"
         exit 0
     }
 
     Move-Item -LiteralPath $tempWithdrawal -Destination $withdrawalFile -Force
     Move-Item -LiteralPath $tempFpd -Destination $fpdFile -Force
+    Move-Item -LiteralPath $tempRegistration -Destination $registrationFile -Force
+    python (Join-Path $projectDir 'scripts\refresh-dashboard-data.py') --check-snapshot
+    if ($LASTEXITCODE -ne 0) { throw '看板快照完整性校验失败。' }
 
     node (Join-Path $projectDir 'scripts\build-dashboard-snapshot.mjs')
     if ($LASTEXITCODE -ne 0) { throw '看板数据生成失败。' }
@@ -101,7 +117,7 @@ try {
     & $gitExe restore --source=HEAD -- 'dist/.openai/hosting.json' 'dist/server/index.js'
     if ($LASTEXITCODE -ne 0) { throw '构建后文件恢复失败。' }
 
-    & $gitExe add .gitignore data/withdrawal.csv data/fpd.csv src/data.json src/content/dashboard/DashboardContent.jsx src/content/dashboard/chart-table.js src/content/dashboard/period-granularity.js src/content/dashboard/dashboard.css dist/index.html scripts/build-dashboard-snapshot.mjs scripts/refresh-github-pages.ps1 sql/withdrawal-monitor-with-app-version.sql sql/fpd-monitor-with-app-version.sql tests/chart-table.test.mjs tests/period-granularity.test.mjs
+    & $gitExe add .gitignore data/withdrawal.csv data/fpd.csv data/registration.csv src/data.json src/content/dashboard/DashboardContent.jsx src/content/dashboard/RegistrationMonitor.jsx src/content/dashboard/registration-data.js src/content/dashboard/chart-table.js src/content/dashboard/period-granularity.js src/content/dashboard/dashboard.css dist/index.html scripts/build-dashboard-snapshot.mjs scripts/refresh-github-pages.ps1 sql/withdrawal-monitor-with-app-version.sql sql/fpd-monitor-with-app-version.sql tests/chart-table.test.mjs tests/period-granularity.test.mjs tests/registration-maturity.test.mjs
     & $gitExe diff --cached --quiet
     if ($LASTEXITCODE -eq 0) {
         Write-Log '文件无变化，无需发布。'
@@ -116,7 +132,7 @@ try {
     & $gitExe push github gh-pages --force
     if ($LASTEXITCODE -ne 0) { throw 'GitHub Pages推送失败。' }
 
-    Write-Log "更新成功。提现=$withdrawalCount 行/$newWithdrawalMax；FPD=$fpdCount 行/$newFpdMax。"
+    Write-Log "更新成功。提现=$withdrawalCount 行/$newWithdrawalMax；FPD=$fpdCount 行/$newFpdMax；注册交单=$newRegistrationMax。"
 }
 catch {
     Write-Log ("更新失败：" + $_.Exception.Message)

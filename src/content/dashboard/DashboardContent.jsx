@@ -4,9 +4,15 @@ import "./dashboard.css";
 import {chartTableModel,chartTableTsv,formatTenThousandIdr,toTenThousandIdr} from "./chart-table.js";
 import {fixedDimensionOrder} from "./dimension-order.js";
 import {displayPeriod,isCompleteCalendarMonth,periodKey} from "./period-granularity.js";
+import {RegistrationMonitor} from "./RegistrationMonitor.jsx";
+import {registrationFilterIds,registrationQueryId} from "./registration-data.js";
 import {alignTrendLabels} from "./trend-labels.js";
-const tabs=[{id:"withdrawal",label:"01_T0/T7提现率"},{id:"fpd",label:"02_提现订单及FPD"}],baseFilterIds=["credit_pass_date","original_product","product","app_version","credit_type","risk_level","platform","media"];
-const entryResetFilterIds=[...baseFilterIds,"is_t0_registration","loan_type"];
+const tabs=[
+  {id:"registration",label:"01_注册交单率监控"},
+  {id:"withdrawal",label:"02_T0/T7提现率",previousLabels:["01_T0/T7提现率"]},
+  {id:"fpd",label:"03_提现订单及FPD",previousLabels:["02_提现订单及FPD"]},
+],baseFilterIds=["credit_pass_date","original_product","product","app_version","credit_type","risk_level","platform","media"];
+const entryResetFilterIds=[...baseFilterIds,"is_t0_registration","loan_type",...registrationFilterIds];
 const riskOrder=["RG0","RG1","RG2","RG3","RG4","RG5","RG6","RG7"],creditLimitOrder=["200万及以上","180万","150万","120万","100万","80万","60万","50万","40万","30万"];
 const platformOrder=["Android","iOS","未知"],mediaOrder=["ASA","Facebook","Google","Organic","Tiktok","其他","空值"],originalProductOrder=["CL_01","CL_03","CL_04","CL_05","CL_06","CL_07","CL_08"],productOrder=["等本","小等本","灵活产品","营销产品","其他产品"],loanTypeOrder=["首借","复借"],utilizationOrder=["100%以下","100%及以上","额度缺失"];
 const stablePalette=["#1296db","#e87500","#61c998","#979500","#8b7cf6","#e35d8f","#4f78d1","#42a383","#d7a441","#bd7fa3","#6ea6c8","#527f73","#ef6a5b","#7b8da8","#9c6ade","#2f9c95","#c47a38","#5e8c45","#b85c76","#6f6f9f","#58a6a6","#a66c3f","#7c8f3b","#8d6b94"];
@@ -103,7 +109,7 @@ function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
     <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-shade-key">行内比较，橙低绿高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
   </div>;
 }
-function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,amountInTenThousands=false,rowHeatScale=false,chartOptions,...props}){
+function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,renderTable,amountInTenThousands=false,rowHeatScale=false,chartOptions,...props}){
   const [view,setView]=useState("chart");
   const alias=field=>rateAliases[field]??field;
   const displayField=field=>/(?:Rate|Share)$/.test(alias(field))?`${alias(field)} (%)`:alias(field);
@@ -160,7 +166,13 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
     return()=>{observer.disconnect();resizeObserver.disconnect();cancelAnimationFrame(pending);clearTimeout(timer)};
   },[isRateChart,mappedRows,alignSegmentLabels]);
   const viewControl=<SegmentedControl ariaLabel={`${props.title??"图表"}展示方式`} size="compact" value={view} onChange={setView} options={[{value:"chart",label:"图表"},{value:"table",label:"表格"}]}/>;
-  return <div ref={frameRef} className={`${isRateChart?"rate-chart-frame":"chart-frame"} ${wrapperClassName}`.trim()}><BaseEvidenceChart spec={mappedSpec} rows={plotRows} chartOptions={plotOptions} headerControls={<div className="chart-view-header-controls">{headerControls}{viewControl}</div>} renderPlot={(plot,chart)=>view==="table"?<ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>:renderPlot?renderPlot(plot,chart):plot} {...props}/></div>;
+  return <div ref={frameRef} className={`${isRateChart?"rate-chart-frame":"chart-frame"} ${wrapperClassName}`.trim()}><BaseEvidenceChart
+    spec={mappedSpec} rows={plotRows} chartOptions={plotOptions}
+    headerControls={<div className="chart-view-header-controls">{headerControls}{viewControl}</div>}
+    renderPlot={(plot,chart)=>view==="table"
+      ? (renderTable ? renderTable() : <ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>)
+      : renderPlot ? renderPlot(plot,chart) : plot}
+    {...props}/></div>;
 }
 function M({id,q,title,value,note,rows}){return <MetricCard variant="card" id={id} queryId={q} title={title} value={value} description={note} sourceRows={rows}/>}
 function RateBreakdownTooltip({active,label,payload=[],sourceRows=[],overall=false,order=[]}){
@@ -288,7 +300,45 @@ function segmentedMetric(rows,grain,dim,summarize,metric,valueField="rate"){retu
 function riskShares(rows,grain,field,days=30){const last=[...new Set(rows.map(r=>r.credit_pass_date))].sort().at(-1),d=new Date(`${last}T00:00:00Z`);d.setUTCDate(d.getUTCDate()-days+1);const recent=rows.filter(r=>r.credit_pass_date>=d.toISOString().slice(0,10)),risks=[...new Set(recent.map(r=>r.risk_level))].sort();return{risks,rows:groups(recent,grain).flatMap(([p,a])=>{const total=sum(a,field);return risks.map(risk=>({label:cd(p),risk,share:ratio(sum(a.filter(r=>r.risk_level===risk),field),total)??0}))})}}
 function riskCounts(rows,grain,field){const risks=[...new Set(rows.map(r=>r.risk_level))].sort();return{risks,rows:groups(rows,grain).flatMap(([p,a])=>risks.map(risk=>({label:cd(p),risk,count:sum(a.filter(r=>r.risk_level===risk),field)})).filter(r=>r.count>0))}}
 function versionDistribution(rows,grain){const versions=[...new Set(rows.map(r=>r.app_version||"UNKNOWN"))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));return{versions,shareRows:groups(rows,grain).flatMap(([p,a])=>{const total=sum(a,"credit_pass_customer_cnt");return versions.map(version=>({label:cd(p),version,share:ratio(sum(a.filter(r=>(r.app_version||"UNKNOWN")===version),"credit_pass_customer_cnt"),total)??0}))}),countRows:groups(rows,grain).flatMap(([p,a])=>versions.map(version=>({label:cd(p),version,count:sum(a.filter(r=>(r.app_version||"UNKNOWN")===version),"credit_pass_customer_cnt")})).filter(r=>r.count>0))}}
-export function DashboardContent(){const{snapshot,queries,filters,setFilter,reviewedRows,chartProps}=useDataApp();useResetFiltersOnEntry(snapshot,setFilter);const{activeTabId}=useDashboardTabs(tabs),tab=activeTabId==="fpd"?"fpd":"withdrawal",[grain,setGrain]=useState("day"),q=tab==="fpd"?"loan_fpd_monitor":"withdrawal_monitor",filterIds=tab==="fpd"?[...baseFilterIds,"loan_type"]:[...baseFilterIds,"is_t0_registration"],fields=tab==="fpd"?["credit_pass_date","loan_date","loan_type","credit_type","original_product","product","app_version","risk_level","platform","media","loan_utilization_bucket"]:["credit_pass_date","credit_type","is_t0_registration","original_product","product","app_version","risk_level","platform","media","credit_limit_bucket","t0_utilization_bucket"],rows=reviewedRows(q,fields);return <><Filters sticky clearLabel="清除筛选" filters={snapshot.filters.filter(f=>filterIds.includes(f.id))} queries={queries} values={filters} onChange={setFilter} trailingControls={<SegmentedControl label="统计粒度" size="compact" value={grain} onChange={setGrain} options={[{value:"day",label:"按日"},{value:"week",label:"按周"},{value:"month",label:"按月"}]}/>} /><header className="monitor-hero"><h1>{tab==="fpd"?"提现订单及FPD":"授信后提现转化"}</h1><p>{tab==="fpd"?"FPD采用官方宽表口径；额度使用率采用实际放款本金。":"T7分母仅包含已满7×24小时的授信通过客户。"}</p>{tab==="withdrawal"&&rows.length>0&&<DailyAttribution rows={rows} grain={grain}/>}</header>{rows.length?(tab==="fpd"?<Fpd2 rows={rows} grain={grain} cp={chartProps}/>:<Withdrawal rows={rows} grain={grain} cp={chartProps}/>):<p className="empty-state">当前筛选范围没有数据。</p>}</>}
+const periodOptions=[{value:"day",label:"按日"},{value:"week",label:"按周"},{value:"month",label:"按月"}];
+const emptyRegistrationRows=[];
+export function DashboardContent(){
+  const {snapshot,queries,filters,setFilter,reviewedRows,chartProps}=useDataApp();
+  useResetFiltersOnEntry(snapshot,setFilter);
+  const {activeTabId}=useDashboardTabs(tabs);
+  const [grain,setGrain]=useState("day");
+  const periodControl=<SegmentedControl label="统计粒度" size="compact" value={grain} onChange={setGrain} options={periodOptions}/>;
+  if(activeTabId==="registration"){
+    const definitions=snapshot.filters.filter(filter=>registrationFilterIds.includes(filter.id));
+    const dateSelection=filters.reg_date??definitions.find(filter=>filter.id==="reg_date")?.defaultValue;
+    const rows=reviewedRows(registrationQueryId,["reg_date","platform","media","campaign","applist_v8","applist_bucket"]);
+    return <>
+      <BaseFilters sticky clearLabel="清除筛选" filters={definitions} queries={queries} values={filters}
+        onChange={setFilter} trailingControls={periodControl}/>
+      <RegistrationMonitor rows={rows} sourceRows={queries[registrationQueryId]?.rows??emptyRegistrationRows}
+        grain={grain} dateSelection={dateSelection} chartProps={chartProps} EvidenceChart={EvidenceChart}
+        TrendDimensionSelector={TrendDimensionSelector} copyText={copyText}/>
+    </>;
+  }
+  const fpd=activeTabId==="fpd";
+  const q=fpd?"loan_fpd_monitor":"withdrawal_monitor";
+  const filterIds=fpd?[...baseFilterIds,"loan_type"]:[...baseFilterIds,"is_t0_registration"];
+  const fields=fpd
+    ?["credit_pass_date","loan_date","loan_type","credit_type","original_product","product","app_version","risk_level","platform","media","loan_utilization_bucket"]
+    :["credit_pass_date","credit_type","is_t0_registration","original_product","product","app_version","risk_level","platform","media","credit_limit_bucket","t0_utilization_bucket"];
+  const rows=reviewedRows(q,fields);
+  return <>
+    <Filters sticky clearLabel="清除筛选" filters={snapshot.filters.filter(f=>filterIds.includes(f.id))} queries={queries}
+      values={filters} onChange={setFilter} trailingControls={periodControl}/>
+    <header className="monitor-hero">
+      <h1>{fpd?"提现订单及FPD":"授信后提现转化"}</h1>
+      <p>{fpd?"FPD采用官方宽表口径；额度使用率采用实际放款本金。":"T7分母仅包含已满7×24小时的授信通过客户。"}</p>
+      {!fpd&&rows.length>0&&<DailyAttribution rows={rows} grain={grain}/>}
+    </header>
+    {rows.length?(fpd?<Fpd2 rows={rows} grain={grain} cp={chartProps}/>:<Withdrawal rows={rows} grain={grain} cp={chartProps}/>)
+      :<p className="empty-state">当前筛选范围没有数据。</p>}
+  </>;
+}
 function Withdrawal({rows,grain,cp}){
   const [trendDimension,setTrendDimension]=useState("overall"),[utilDimension,setUtilDimension]=useState("overall"),[avgCreditDimension,setAvgCreditDimension]=useState("overall"),[avgLoanDimension,setAvgLoanDimension]=useState("overall");
   const q="withdrawal_monitor",p=periods(rows,grain,ws),daily=periods(rows,"day",ws),latest=daily.at(-1),mature=daily.filter(x=>x.t7_withdraw_denominator>0).at(-1);

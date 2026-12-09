@@ -30,6 +30,12 @@ DATASETS = {
          *(f"{window}_{field}" for window in ("fpd0", "fpd10") for field in
            ("numerator", "denominator", "amt_numerator", "amt_denominator"))),
     ),
+    "registration": (
+        "cf367ee4751eb4a07a1052cb",
+        "reg_date",
+        ("registration_customer_cnt", "t0_submit_numerator", "t0_submit_denominator",
+         "t0_credit_pass_customer_cnt", "t7_submit_numerator", "t7_submit_denominator"),
+    ),
 }
 
 
@@ -46,9 +52,13 @@ def guancli(*args):
 def inspect(csv_text, name, expected_rows=None, expected_date=None):
     _, date_key, fields = DATASETS[name]
     parsed = csv.DictReader(io.StringIO(csv_text.removeprefix("\ufeff")))
-    required = {date_key, *fields, "credit_type", "product", "risk_level", "app_version", "platform", "media"}
-    required.update({"loan_type", "loan_utilization_bucket"} if name == "fpd" else
-                    {"is_t0_registration", "credit_limit_bucket", "t0_utilization_bucket"})
+    required = {date_key, *fields, "platform", "media"}
+    if name == "registration":
+        required.update({"campaign", "applist_v8", "applist_bucket"})
+    else:
+        required.update({"credit_type", "product", "risk_level", "app_version"})
+        required.update({"loan_type", "loan_utilization_bucket"} if name == "fpd" else
+                        {"is_t0_registration", "credit_limit_bucket", "t0_utilization_bucket"})
     missing = required.difference(parsed.fieldnames or ())
     if missing:
         raise ValueError(f"{name} 缺少字段 {', '.join(sorted(missing))}")
@@ -66,7 +76,13 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
             raise ValueError(f"{name} {day} 存在空值或无效数值") from exc
         if any(not value.is_finite() or value < 0 for value in values.values()):
             raise ValueError(f"{name} {day} 存在无效数值")
-        if name == "withdrawal" or row["loan_type"] in {"首借", "01_首笔放款"}:
+        if name == "registration":
+            total = values["registration_customer_cnt"]
+            if not (0 < total == values["t0_submit_denominator"]
+                    and values["t0_credit_pass_customer_cnt"] <= values["t0_submit_numerator"] <= total
+                    and values["t7_submit_numerator"] <= values["t7_submit_denominator"] <= total):
+                raise ValueError(f"{name} {day} 注册、交单或授信通过分子分母不一致")
+        if name != "fpd" or row["loan_type"] in {"首借", "01_首笔放款"}:
             daily[day].update(values)
 
     if not dates:
@@ -91,7 +107,7 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
                     and 0 <= metrics["t7_withdraw_numerator"] <= metrics["t7_withdraw_denominator"] <= total
                     and total > 0):
                 raise ValueError(f"{name} {day} 提现分子分母不一致")
-        else:
+        elif name == "fpd":
             for window in ("fpd0", "fpd10"):
                 if not (0 <= metrics[f"{window}_numerator"] <= metrics[f"{window}_denominator"] <= metrics["loan_order_cnt"]
                         and 0 <= metrics[f"{window}_amt_numerator"] <= metrics[f"{window}_amt_denominator"]
@@ -131,6 +147,21 @@ def report(datasets):
         yield compare(f"首借 {window.upper()} 金额（IDR）", fpd, mature,
                       f"{window}_amt_numerator", f"{window}_amt_denominator")
         yield compare(f"首借 {window.upper()} 订单", fpd, mature, f"{window}_numerator", f"{window}_denominator")
+    registration = datasets["registration"]
+    reg_latest = max(registration)
+    if registration.keys() != withdrawal.keys():
+        raise ValueError("注册交单与提现申请的业务日期范围不一致")
+    reg_t7_dates = sorted((day for day, row in registration.items()
+                           if day <= reg_latest - timedelta(days=7)
+                           and row["t7_submit_denominator"] == row["registration_customer_cnt"]),
+                          reverse=True)
+    if len(reg_t7_dates) < 2 or reg_t7_dates[0] - reg_t7_dates[1] != timedelta(days=1):
+        raise ValueError("注册交单 T7 缺少连续两个整日成熟日期")
+    reg = registration[reg_latest]
+    yield f"- 昨日注册 {reg_latest} · {reg['registration_customer_cnt']:,}，T0 授信通过 {reg['t0_credit_pass_customer_cnt']:,}"
+    yield compare("注册 T0 交单率", registration, (reg_latest, reg_latest - timedelta(days=1)),
+                  "t0_submit_numerator", "t0_submit_denominator")
+    yield compare("注册 T7 交单率", registration, reg_t7_dates, "t7_submit_numerator", "t7_submit_denominator")
 
 
 def log_summary(message):
@@ -164,11 +195,12 @@ def main():
             finished = datetime.fromisoformat(recorded).astimezone(SHANGHAI) if recorded else None
             source_times.append(f"{meta['name']} {finished.isoformat() if finished else '更新时间缺失'}")
             if (meta["status"] != "FINISHED" or not finished or finished.date() != today
-                    or (finished > cutoff and not options.confirmed_early_refresh)):
+                    or (name != "registration" and finished > cutoff and not options.confirmed_early_refresh)):
                 invalid.append(name)
         log_summary(" · ".join(source_times))
         if invalid:
-            raise ValueError("截至北京时间 09:25 数据集更新未完成 · " + ", ".join(invalid))
+            cutoff_label = "今日注册交单数据未更新，或提现/FPD 在北京时间 09:25 前未完成更新"
+            raise ValueError(cutoff_label + " · " + ", ".join(invalid))
         if options.confirmed_early_refresh:
             log_summary("手动复核已确认两份数据集在北京时间 09:25 前完成更新，本次读取当天最新快照。")
         for name, (dataset_id, _, _) in DATASETS.items():

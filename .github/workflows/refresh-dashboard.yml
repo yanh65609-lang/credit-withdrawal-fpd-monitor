@@ -6,6 +6,9 @@ on:
       - '.github/workflows/refresh-dashboard.yml'
       - 'scripts/refresh-dashboard-data.py'
       - 'scripts/build-dashboard-snapshot.mjs'
+      - 'data/registration.csv'
+      - 'src/content/dashboard/**'
+      - 'tests/registration-maturity.test.mjs'
   workflow_dispatch:
     inputs:
       publish:
@@ -48,7 +51,7 @@ jobs:
       - name: Validate checked-in snapshot
         if: github.event_name == 'pull_request'
         run: python3 scripts/refresh-dashboard-data.py --check-snapshot
-      - name: Read and validate the two Guandata datasets
+      - name: Read and validate Guandata datasets
         if: github.event_name != 'pull_request'
         env:
           GUANDATA_BASE_URL: ${{ secrets.GUANDATA_BASE_URL }}
