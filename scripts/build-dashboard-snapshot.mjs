@@ -14,7 +14,9 @@ const fpdRows=readCsv(fpdInput).filter(row=>['01_首笔放款','首借'].include
   product:productGroup(row.product),
   credit_pass_date:row.loan_date
 })).sort((a,b)=>String(a.loan_date).localeCompare(String(b.loan_date)));
-const registrationRows=readCsv(registrationInput).sort((a,b)=>a.reg_date.localeCompare(b.reg_date));
+const registrationRows=readCsv(registrationInput)
+  .map(row=>row.platform.trim().toUpperCase()==='UNKNOWN'?{...row,platform:'未知'}:row)
+  .sort((a,b)=>a.reg_date.localeCompare(b.reg_date));
 const registrationDates=[registrationRows[0].reg_date,registrationRows.at(-1).reg_date];
 const dates=[...withdrawalRows.map(r=>r.credit_pass_date),...fpdRows.map(r=>r.loan_date)].sort();
 const products=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.product).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));

@@ -75,10 +75,12 @@ function RegistrationTable({ rows, shownMetrics, dimension, title, copyText }) {
 
 function RegistrationTooltip({ active, label, payload = [], rows, shownMetrics, grouped }) {
   if (!active || !payload.length) return null;
+  const entries = payload.filter(entry => entry.value != null);
+  if (!entries.length) return null;
   const visibleRows = rows.filter(row => row.label === label);
   return <div className="chart-tooltip dashboard-rate-tooltip">
     <strong>{String(label ?? "").replace(/\u2060/g, "")}</strong>
-    {payload.filter(entry => entry.value != null).map(entry => {
+    {entries.map(entry => {
       const key = String(entry.dataKey ?? entry.name);
       const metric = grouped ? shownMetrics[0] : shownMetrics.find(item => `${item.rate} (%)` === key);
       if (!metric) return null;
@@ -91,8 +93,6 @@ function RegistrationTooltip({ active, label, payload = [], rows, shownMetrics, 
         <b>{`${Number(entry.value).toFixed(1)}%`}{row && <small>{ratioText(row, metric)}</small>}</b>
       </span>;
     })}
-    {shownMetrics.includes(metrics[1]) && visibleRows.some(row => !row.t7Mature)
-      && <span>T7未整期成熟</span>}
   </div>;
 }
 

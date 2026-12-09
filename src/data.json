@@ -2,7 +2,7 @@
   "id": "credit-withdrawal-fpd-monitor-clear-defaults-v1",
   "surface": "dashboard",
   "title": "授信后提现与FPD监控",
-  "generatedAt": "2026-12-09T02:45:02.246Z",
+  "generatedAt": "2026-12-09T02:56:53.571Z",
   "status": "reviewed",
   "buildStatus": "complete",
   "dashboardNavigation": {
@@ -461,7 +461,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_and_kreditok_Back_creditApproval_quality_TT_00_all_costcap_20260917_cbo_jx",
           "applist_v8": "有有效分",
@@ -601,7 +601,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -881,7 +881,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Max_Install_ID_260728",
           "applist_v8": "有有效分",
@@ -923,7 +923,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_bid_260928",
           "applist_v8": "有有效分",
@@ -1637,7 +1637,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_bid_260928",
           "applist_v8": "有有效分",
@@ -1721,7 +1721,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_and_kreditok_Back_creditApproval_quality_TT_00_all_costcap_20260917_cbo_jx",
           "applist_v8": "无有效分",
@@ -1819,7 +1819,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "tanzhi05",
           "applist_v8": "无有效分",
@@ -2043,7 +2043,7 @@
         },
         {
           "reg_date": "2026-10-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -2435,7 +2435,7 @@
         },
         {
           "reg_date": "2026-10-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -2547,7 +2547,7 @@
         },
         {
           "reg_date": "2026-10-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_bid_260817",
           "applist_v8": "无有效分",
@@ -2855,7 +2855,7 @@
         },
         {
           "reg_date": "2026-10-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -3065,7 +3065,7 @@
         },
         {
           "reg_date": "2026-10-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -3121,7 +3121,7 @@
         },
         {
           "reg_date": "2026-10-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -3135,7 +3135,7 @@
         },
         {
           "reg_date": "2026-10-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "无有效分",
@@ -3821,7 +3821,7 @@
         },
         {
           "reg_date": "2026-10-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_bid_260928",
           "applist_v8": "无有效分",
@@ -4185,7 +4185,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_and_kreditok_Back_creditApproval_quality_TT_00_all_costcap_20260916_cbo_jx",
           "applist_v8": "无有效分",
@@ -4199,7 +4199,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -4297,7 +4297,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -4423,7 +4423,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "有有效分",
@@ -4997,7 +4997,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_bid_260928",
           "applist_v8": "有有效分",
@@ -5081,7 +5081,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_credit_00_all_bid_260603",
           "applist_v8": "无有效分",
@@ -5235,7 +5235,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -5683,7 +5683,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -5795,7 +5795,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -5879,7 +5879,7 @@
         },
         {
           "reg_date": "2026-10-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -6537,7 +6537,7 @@
         },
         {
           "reg_date": "2026-10-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "有有效分",
@@ -6761,7 +6761,7 @@
         },
         {
           "reg_date": "2026-10-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -6943,7 +6943,7 @@
         },
         {
           "reg_date": "2026-10-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -6999,7 +6999,7 @@
         },
         {
           "reg_date": "2026-10-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "无有效分",
@@ -7125,7 +7125,7 @@
         },
         {
           "reg_date": "2026-10-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -7265,7 +7265,7 @@
         },
         {
           "reg_date": "2026-10-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -7965,7 +7965,7 @@
         },
         {
           "reg_date": "2026-10-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -8343,7 +8343,7 @@
         },
         {
           "reg_date": "2026-10-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260914_jx",
           "applist_v8": "有有效分",
@@ -8637,7 +8637,7 @@
         },
         {
           "reg_date": "2026-10-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -9225,7 +9225,7 @@
         },
         {
           "reg_date": "2026-10-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -9323,7 +9323,7 @@
         },
         {
           "reg_date": "2026-10-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260915_cc",
           "applist_v8": "有有效分",
@@ -9505,7 +9505,7 @@
         },
         {
           "reg_date": "2026-10-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -9715,7 +9715,7 @@
         },
         {
           "reg_date": "2026-10-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -10177,7 +10177,7 @@
         },
         {
           "reg_date": "2026-10-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -10205,7 +10205,7 @@
         },
         {
           "reg_date": "2026-10-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Max_Install_ID_260728",
           "applist_v8": "有有效分",
@@ -10233,7 +10233,7 @@
         },
         {
           "reg_date": "2026-10-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -10905,7 +10905,7 @@
         },
         {
           "reg_date": "2026-10-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -11017,7 +11017,7 @@
         },
         {
           "reg_date": "2026-10-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -11101,7 +11101,7 @@
         },
         {
           "reg_date": "2026-10-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "有有效分",
@@ -11451,7 +11451,7 @@
         },
         {
           "reg_date": "2026-10-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -12249,7 +12249,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -12669,7 +12669,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Max_Install_ID_260728",
           "applist_v8": "有有效分",
@@ -12697,7 +12697,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_and_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260831_jx",
           "applist_v8": "有有效分",
@@ -12753,7 +12753,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -12851,7 +12851,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -13467,7 +13467,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -13481,7 +13481,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260930",
           "applist_v8": "有有效分",
@@ -13817,7 +13817,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "有有效分",
@@ -13887,7 +13887,7 @@
         },
         {
           "reg_date": "2026-10-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260914_jx",
           "applist_v8": "有有效分",
@@ -13985,7 +13985,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "无有效分",
@@ -14097,7 +14097,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_and_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "有有效分",
@@ -14139,7 +14139,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_comp_kredito_cpp_260912",
           "applist_v8": "有有效分",
@@ -14195,7 +14195,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "无有效分",
@@ -14335,7 +14335,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -15203,7 +15203,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Max_Install_ID_260728",
           "applist_v8": "无有效分",
@@ -15301,7 +15301,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -15469,7 +15469,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -15735,7 +15735,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -15945,7 +15945,7 @@
         },
         {
           "reg_date": "2026-10-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -16043,7 +16043,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -16127,7 +16127,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_comp_kredito_cpp_260912",
           "applist_v8": "无有效分",
@@ -16169,7 +16169,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -16225,7 +16225,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -16295,7 +16295,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -16449,7 +16449,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_and_kreditok_ad_Back_creditApproval_quality_FB_aeo_id_260811_LC",
           "applist_v8": "有有效分",
@@ -16771,7 +16771,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "无有效分",
@@ -16925,7 +16925,7 @@
         },
         {
           "reg_date": "2026-10-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -18059,7 +18059,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -18143,7 +18143,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -18885,7 +18885,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "有有效分",
@@ -18927,7 +18927,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -18955,7 +18955,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260914_jx",
           "applist_v8": "有有效分",
@@ -19109,7 +19109,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -19235,7 +19235,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -19473,7 +19473,7 @@
         },
         {
           "reg_date": "2026-10-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "有有效分",
@@ -19921,7 +19921,7 @@
         },
         {
           "reg_date": "2026-10-11",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -19963,7 +19963,7 @@
         },
         {
           "reg_date": "2026-10-11",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "有有效分",
@@ -20761,7 +20761,7 @@
         },
         {
           "reg_date": "2026-10-11",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -21153,7 +21153,7 @@
         },
         {
           "reg_date": "2026-10-11",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -21195,7 +21195,7 @@
         },
         {
           "reg_date": "2026-10-11",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -21587,7 +21587,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "无有效分",
@@ -21867,7 +21867,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -22357,7 +22357,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "有有效分",
@@ -22371,7 +22371,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -22623,7 +22623,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -22973,7 +22973,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -23001,7 +23001,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260916_jx",
           "applist_v8": "有有效分",
@@ -23071,7 +23071,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "有有效分",
@@ -23169,7 +23169,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "无有效分",
@@ -23295,7 +23295,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260916_jx",
           "applist_v8": "无有效分",
@@ -23351,7 +23351,7 @@
         },
         {
           "reg_date": "2026-10-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -23883,7 +23883,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_comp_kredito_cpp_260912",
           "applist_v8": "无有效分",
@@ -23939,7 +23939,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "无有效分",
@@ -24093,7 +24093,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -24289,7 +24289,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -24723,7 +24723,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "有有效分",
@@ -24835,7 +24835,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_261010",
           "applist_v8": "有有效分",
@@ -25031,7 +25031,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "无有效分",
@@ -25115,7 +25115,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -25199,7 +25199,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -25255,7 +25255,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Max_Install_ID_260728",
           "applist_v8": "有有效分",
@@ -26053,7 +26053,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -26137,7 +26137,7 @@
         },
         {
           "reg_date": "2026-10-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "无有效分",
@@ -26935,7 +26935,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -27733,7 +27733,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_comp_kredito_cpp_260912",
           "applist_v8": "有有效分",
@@ -27761,7 +27761,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -28391,7 +28391,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "无有效分",
@@ -28657,7 +28657,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260914_jx",
           "applist_v8": "有有效分",
@@ -28671,7 +28671,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -29245,7 +29245,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_261010",
           "applist_v8": "有有效分",
@@ -29385,7 +29385,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -29581,7 +29581,7 @@
         },
         {
           "reg_date": "2026-10-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -29791,7 +29791,7 @@
         },
         {
           "reg_date": "2026-10-15",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -31163,7 +31163,7 @@
         },
         {
           "reg_date": "2026-10-15",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -31317,7 +31317,7 @@
         },
         {
           "reg_date": "2026-10-15",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_261009_cc",
           "applist_v8": "无有效分",
@@ -31751,7 +31751,7 @@
         },
         {
           "reg_date": "2026-10-15",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -32297,7 +32297,7 @@
         },
         {
           "reg_date": "2026-10-15",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "无有效分",
@@ -32423,7 +32423,7 @@
         },
         {
           "reg_date": "2026-10-15",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "无有效分",
@@ -32661,7 +32661,7 @@
         },
         {
           "reg_date": "2026-10-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_bid_260817",
           "applist_v8": "有有效分",
@@ -33081,7 +33081,7 @@
         },
         {
           "reg_date": "2026-10-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260916_jx",
           "applist_v8": "有有效分",
@@ -33375,7 +33375,7 @@
         },
         {
           "reg_date": "2026-10-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -33403,7 +33403,7 @@
         },
         {
           "reg_date": "2026-10-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -34663,7 +34663,7 @@
         },
         {
           "reg_date": "2026-10-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -34733,7 +34733,7 @@
         },
         {
           "reg_date": "2026-10-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -35237,7 +35237,7 @@
         },
         {
           "reg_date": "2026-10-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -35811,7 +35811,7 @@
         },
         {
           "reg_date": "2026-10-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "无有效分",
@@ -36469,7 +36469,7 @@
         },
         {
           "reg_date": "2026-10-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -36497,7 +36497,7 @@
         },
         {
           "reg_date": "2026-10-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "有有效分",
@@ -36511,7 +36511,7 @@
         },
         {
           "reg_date": "2026-10-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -37057,7 +37057,7 @@
         },
         {
           "reg_date": "2026-10-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -38303,7 +38303,7 @@
         },
         {
           "reg_date": "2026-10-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -38765,7 +38765,7 @@
         },
         {
           "reg_date": "2026-10-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "有有效分",
@@ -39283,7 +39283,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_cc_261016",
           "applist_v8": "无有效分",
@@ -39717,7 +39717,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_credit_00_all_bid_260603",
           "applist_v8": "无有效分",
@@ -40403,7 +40403,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -40613,7 +40613,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -40767,7 +40767,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -41467,7 +41467,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_credit_00_all_bid_260603",
           "applist_v8": "有有效分",
@@ -41537,7 +41537,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -41635,7 +41635,7 @@
         },
         {
           "reg_date": "2026-10-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_gen_exact_260930",
           "applist_v8": "有有效分",
@@ -42181,7 +42181,7 @@
         },
         {
           "reg_date": "2026-10-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -42391,7 +42391,7 @@
         },
         {
           "reg_date": "2026-10-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "有有效分",
@@ -43385,7 +43385,7 @@
         },
         {
           "reg_date": "2026-10-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_gen_exact_260930",
           "applist_v8": "无有效分",
@@ -43483,7 +43483,7 @@
         },
         {
           "reg_date": "2026-10-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -43553,7 +43553,7 @@
         },
         {
           "reg_date": "2026-10-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -43595,7 +43595,7 @@
         },
         {
           "reg_date": "2026-10-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20261014_jx",
           "applist_v8": "无有效分",
@@ -44799,7 +44799,7 @@
         },
         {
           "reg_date": "2026-10-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -47319,7 +47319,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -47431,7 +47431,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -47515,7 +47515,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -47627,7 +47627,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "无有效分",
@@ -48019,7 +48019,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -48607,7 +48607,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -48831,7 +48831,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -49335,7 +49335,7 @@
         },
         {
           "reg_date": "2026-10-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20261014_jx",
           "applist_v8": "无有效分",
@@ -49839,7 +49839,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -49937,7 +49937,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -50063,7 +50063,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -50105,7 +50105,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -50175,7 +50175,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "有有效分",
@@ -50231,7 +50231,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "无有效分",
@@ -50525,7 +50525,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "无有效分",
@@ -50595,7 +50595,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -50679,7 +50679,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -50973,7 +50973,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -51225,7 +51225,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "无有效分",
@@ -52401,7 +52401,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_cc_261016",
           "applist_v8": "有有效分",
@@ -52737,7 +52737,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -52751,7 +52751,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "有有效分",
@@ -52765,7 +52765,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "tanzhi01",
           "applist_v8": "无有效分",
@@ -53017,7 +53017,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -53073,7 +53073,7 @@
         },
         {
           "reg_date": "2026-10-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "无有效分",
@@ -53339,7 +53339,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -53773,7 +53773,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -53801,7 +53801,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "无有效分",
@@ -53829,7 +53829,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_comp_kredito_cpp_260912",
           "applist_v8": "有有效分",
@@ -54249,7 +54249,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -54319,7 +54319,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -55033,7 +55033,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_gen_exact_260930",
           "applist_v8": "无有效分",
@@ -56013,7 +56013,7 @@
         },
         {
           "reg_date": "2026-10-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -57175,7 +57175,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "无有效分",
@@ -57693,7 +57693,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -57707,7 +57707,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -58197,7 +58197,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -58421,7 +58421,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -59149,7 +59149,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -59625,7 +59625,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -60073,7 +60073,7 @@
         },
         {
           "reg_date": "2026-10-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_gen_intent_exact_261014",
           "applist_v8": "无有效分",
@@ -60997,7 +60997,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "有有效分",
@@ -61025,7 +61025,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -61809,7 +61809,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -62033,7 +62033,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -62075,7 +62075,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -62943,7 +62943,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -63125,7 +63125,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "有有效分",
@@ -63139,7 +63139,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -63167,7 +63167,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -63797,7 +63797,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -64203,7 +64203,7 @@
         },
         {
           "reg_date": "2026-10-24",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -64455,7 +64455,7 @@
         },
         {
           "reg_date": "2026-10-25",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -64735,7 +64735,7 @@
         },
         {
           "reg_date": "2026-10-25",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -64847,7 +64847,7 @@
         },
         {
           "reg_date": "2026-10-25",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -65869,7 +65869,7 @@
         },
         {
           "reg_date": "2026-10-25",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -66667,7 +66667,7 @@
         },
         {
           "reg_date": "2026-10-25",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -68907,7 +68907,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -69019,7 +69019,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -69691,7 +69691,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "有有效分",
@@ -70055,7 +70055,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -70391,7 +70391,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "无有效分",
@@ -70489,7 +70489,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -70573,7 +70573,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -70587,7 +70587,7 @@
         },
         {
           "reg_date": "2026-10-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -72337,7 +72337,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -72463,7 +72463,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -72491,7 +72491,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "无有效分",
@@ -72547,7 +72547,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260916_jx",
           "applist_v8": "无有效分",
@@ -73261,7 +73261,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -74115,7 +74115,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -74269,7 +74269,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -74535,7 +74535,7 @@
         },
         {
           "reg_date": "2026-10-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_gen_intent_exact_261014",
           "applist_v8": "有有效分",
@@ -75207,7 +75207,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -75347,7 +75347,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "无有效分",
@@ -75403,7 +75403,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -76173,7 +76173,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "无有效分",
@@ -76635,7 +76635,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -76649,7 +76649,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -76929,7 +76929,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_comp_kredivo_cpp_260917",
           "applist_v8": "无有效分",
@@ -77111,7 +77111,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -77363,7 +77363,7 @@
         },
         {
           "reg_date": "2026-10-28",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "无有效分",
@@ -78735,7 +78735,7 @@
         },
         {
           "reg_date": "2026-10-29",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -80569,7 +80569,7 @@
         },
         {
           "reg_date": "2026-10-29",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -80597,7 +80597,7 @@
         },
         {
           "reg_date": "2026-10-29",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "有有效分",
@@ -82067,7 +82067,7 @@
         },
         {
           "reg_date": "2026-10-29",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -82697,7 +82697,7 @@
         },
         {
           "reg_date": "2026-10-29",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "无有效分",
@@ -83187,7 +83187,7 @@
         },
         {
           "reg_date": "2026-10-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "无有效分",
@@ -83313,7 +83313,7 @@
         },
         {
           "reg_date": "2026-10-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "有有效分",
@@ -83355,7 +83355,7 @@
         },
         {
           "reg_date": "2026-10-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20261014_jx",
           "applist_v8": "有有效分",
@@ -84055,7 +84055,7 @@
         },
         {
           "reg_date": "2026-10-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "有有效分",
@@ -84153,7 +84153,7 @@
         },
         {
           "reg_date": "2026-10-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -85329,7 +85329,7 @@
         },
         {
           "reg_date": "2026-10-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "akulaku1",
           "applist_v8": "无有效分",
@@ -86645,7 +86645,7 @@
         },
         {
           "reg_date": "2026-10-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_cc_261023",
           "applist_v8": "无有效分",
@@ -87359,7 +87359,7 @@
         },
         {
           "reg_date": "2026-10-31",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -87401,7 +87401,7 @@
         },
         {
           "reg_date": "2026-10-31",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "无有效分",
@@ -87541,7 +87541,7 @@
         },
         {
           "reg_date": "2026-10-31",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -89571,7 +89571,7 @@
         },
         {
           "reg_date": "2026-10-31",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -90523,7 +90523,7 @@
         },
         {
           "reg_date": "2026-10-31",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "无有效分",
@@ -90649,7 +90649,7 @@
         },
         {
           "reg_date": "2026-10-31",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -91727,7 +91727,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -91741,7 +91741,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "{campaign}",
           "applist_v8": "无有效分",
@@ -91825,7 +91825,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "tanzhi02",
           "applist_v8": "无有效分",
@@ -92665,7 +92665,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "无有效分",
@@ -93421,7 +93421,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -93533,7 +93533,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_and_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "有有效分",
@@ -93925,7 +93925,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -94093,7 +94093,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -94191,7 +94191,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -94275,7 +94275,7 @@
         },
         {
           "reg_date": "2026-11-01",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_gen_intent_exact_261014",
           "applist_v8": "有有效分",
@@ -95073,7 +95073,7 @@
         },
         {
           "reg_date": "2026-11-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -95255,7 +95255,7 @@
         },
         {
           "reg_date": "2026-11-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -96193,7 +96193,7 @@
         },
         {
           "reg_date": "2026-11-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "有有效分",
@@ -96305,7 +96305,7 @@
         },
         {
           "reg_date": "2026-11-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20261003_cz",
           "applist_v8": "无有效分",
@@ -97971,7 +97971,7 @@
         },
         {
           "reg_date": "2026-11-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -98167,7 +98167,7 @@
         },
         {
           "reg_date": "2026-11-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -99511,7 +99511,7 @@
         },
         {
           "reg_date": "2026-11-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "无有效分",
@@ -99595,7 +99595,7 @@
         },
         {
           "reg_date": "2026-11-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -99791,7 +99791,7 @@
         },
         {
           "reg_date": "2026-11-03",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -101709,7 +101709,7 @@
         },
         {
           "reg_date": "2026-11-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260925_jx",
           "applist_v8": "无有效分",
@@ -101961,7 +101961,7 @@
         },
         {
           "reg_date": "2026-11-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -103949,7 +103949,7 @@
         },
         {
           "reg_date": "2026-11-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "有有效分",
@@ -104523,7 +104523,7 @@
         },
         {
           "reg_date": "2026-11-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -105671,7 +105671,7 @@
         },
         {
           "reg_date": "2026-11-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "有有效分",
@@ -105685,7 +105685,7 @@
         },
         {
           "reg_date": "2026-11-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_261103_lc",
           "applist_v8": "有有效分",
@@ -105825,7 +105825,7 @@
         },
         {
           "reg_date": "2026-11-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -106035,7 +106035,7 @@
         },
         {
           "reg_date": "2026-11-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_and_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20260831_jx",
           "applist_v8": "有有效分",
@@ -108345,7 +108345,7 @@
         },
         {
           "reg_date": "2026-11-05",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -110011,7 +110011,7 @@
         },
         {
           "reg_date": "2026-11-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -110319,7 +110319,7 @@
         },
         {
           "reg_date": "2026-11-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -112125,7 +112125,7 @@
         },
         {
           "reg_date": "2026-11-06",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -115667,7 +115667,7 @@
         },
         {
           "reg_date": "2026-11-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_cc_261016",
           "applist_v8": "无有效分",
@@ -120777,7 +120777,7 @@
         },
         {
           "reg_date": "2026-11-08",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "有有效分",
@@ -122723,7 +122723,7 @@
         },
         {
           "reg_date": "2026-11-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "hengchang1",
           "applist_v8": "有有效分",
@@ -123283,7 +123283,7 @@
         },
         {
           "reg_date": "2026-11-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -123353,7 +123353,7 @@
         },
         {
           "reg_date": "2026-11-09",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -127791,7 +127791,7 @@
         },
         {
           "reg_date": "2026-11-10",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Max_Install_ID_260728",
           "applist_v8": "无有效分",
@@ -133741,7 +133741,7 @@
         },
         {
           "reg_date": "2026-11-11",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -134945,7 +134945,7 @@
         },
         {
           "reg_date": "2026-11-12",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -140391,7 +140391,7 @@
         },
         {
           "reg_date": "2026-11-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260916_jx",
           "applist_v8": "有有效分",
@@ -140475,7 +140475,7 @@
         },
         {
           "reg_date": "2026-11-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -141385,7 +141385,7 @@
         },
         {
           "reg_date": "2026-11-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -142099,7 +142099,7 @@
         },
         {
           "reg_date": "2026-11-13",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -143933,7 +143933,7 @@
         },
         {
           "reg_date": "2026-11-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -145249,7 +145249,7 @@
         },
         {
           "reg_date": "2026-11-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -145529,7 +145529,7 @@
         },
         {
           "reg_date": "2026-11-14",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -151087,7 +151087,7 @@
         },
         {
           "reg_date": "2026-11-15",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -152949,7 +152949,7 @@
         },
         {
           "reg_date": "2026-11-16",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Max_Install_ID_260728",
           "applist_v8": "有有效分",
@@ -156323,7 +156323,7 @@
         },
         {
           "reg_date": "2026-11-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "无有效分",
@@ -157835,7 +157835,7 @@
         },
         {
           "reg_date": "2026-11-17",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -159725,7 +159725,7 @@
         },
         {
           "reg_date": "2026-11-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "tanzhi03",
           "applist_v8": "无有效分",
@@ -160033,7 +160033,7 @@
         },
         {
           "reg_date": "2026-11-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "akulaku1",
           "applist_v8": "无有效分",
@@ -162259,7 +162259,7 @@
         },
         {
           "reg_date": "2026-11-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "akulaku1",
           "applist_v8": "有有效分",
@@ -163645,7 +163645,7 @@
         },
         {
           "reg_date": "2026-11-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -163771,7 +163771,7 @@
         },
         {
           "reg_date": "2026-11-18",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -165031,7 +165031,7 @@
         },
         {
           "reg_date": "2026-11-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "无有效分",
@@ -166963,7 +166963,7 @@
         },
         {
           "reg_date": "2026-11-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -167383,7 +167383,7 @@
         },
         {
           "reg_date": "2026-11-19",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "Meetsocial_fb_ios_kreditok_Back_creditApproval_quality_TT_aem_id_260928_lc",
           "applist_v8": "有有效分",
@@ -170127,7 +170127,7 @@
         },
         {
           "reg_date": "2026-11-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -171079,7 +171079,7 @@
         },
         {
           "reg_date": "2026-11-20",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -174061,7 +174061,7 @@
         },
         {
           "reg_date": "2026-11-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_bid_260824",
           "applist_v8": "有有效分",
@@ -174299,7 +174299,7 @@
         },
         {
           "reg_date": "2026-11-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "uangme_and",
           "applist_v8": "有有效分",
@@ -175069,7 +175069,7 @@
         },
         {
           "reg_date": "2026-11-21",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -179045,7 +179045,7 @@
         },
         {
           "reg_date": "2026-11-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "有有效分",
@@ -179395,7 +179395,7 @@
         },
         {
           "reg_date": "2026-11-22",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_ios_kreditok_Back_creditApproval_quality_TT_00_all_cc_261023",
           "applist_v8": "无有效分",
@@ -182363,7 +182363,7 @@
         },
         {
           "reg_date": "2026-11-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -182377,7 +182377,7 @@
         },
         {
           "reg_date": "2026-11-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "tanzhi03",
           "applist_v8": "无有效分",
@@ -183301,7 +183301,7 @@
         },
         {
           "reg_date": "2026-11-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -183623,7 +183623,7 @@
         },
         {
           "reg_date": "2026-11-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditApproval_gg30_00_all_bid50%_20260917_cz",
           "applist_v8": "有有效分",
@@ -184589,7 +184589,7 @@
         },
         {
           "reg_date": "2026-11-23",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Facebook",
           "campaign": "adsmarch_fb_and_kreditok_Back_creditApproval_quality_FB_00_all_cc_261016",
           "applist_v8": "有有效分",
@@ -192331,7 +192331,7 @@
         },
         {
           "reg_date": "2026-11-25",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_Lowest_20261014_jx",
           "applist_v8": "无有效分",
@@ -197385,7 +197385,7 @@
         },
         {
           "reg_date": "2026-11-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Organic",
           "campaign": "未归因",
           "applist_v8": "无有效分",
@@ -198127,7 +198127,7 @@
         },
         {
           "reg_date": "2026-11-26",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "无有效分",
@@ -198813,7 +198813,7 @@
         },
         {
           "reg_date": "2026-11-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -199947,7 +199947,7 @@
         },
         {
           "reg_date": "2026-11-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "有有效分",
@@ -200353,7 +200353,7 @@
         },
         {
           "reg_date": "2026-11-27",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260916_jx",
           "applist_v8": "有有效分",
@@ -207787,7 +207787,7 @@
         },
         {
           "reg_date": "2026-11-29",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Google",
           "campaign": "adsmarch_gg_and_kreditok_creditquality_repeat_00_all_bid20_20260730_cz",
           "applist_v8": "有有效分",
@@ -211567,7 +211567,7 @@
         },
         {
           "reg_date": "2026-11-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "uangme_ios",
           "applist_v8": "有有效分",
@@ -214297,7 +214297,7 @@
         },
         {
           "reg_date": "2026-11-30",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "其他",
           "campaign": "tanzhi01",
           "applist_v8": "无有效分",
@@ -223201,7 +223201,7 @@
         },
         {
           "reg_date": "2026-12-02",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -230131,7 +230131,7 @@
         },
         {
           "reg_date": "2026-12-04",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "摩比",
           "campaign": "rupiahcepat1",
           "applist_v8": "无有效分",
@@ -238979,7 +238979,7 @@
         },
         {
           "reg_date": "2026-12-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "有有效分",
@@ -239693,7 +239693,7 @@
         },
         {
           "reg_date": "2026-12-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "Tiktok",
           "campaign": "adtiger_tt_ios_kreditok_Back_creditApproval_quality_TT_00_tt_costcap_20260824_jx",
           "applist_v8": "无有效分",
@@ -242311,7 +242311,7 @@
         },
         {
           "reg_date": "2026-12-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_KreditOK_ASA_iOS_Brand_disbursement_ID_260520",
           "applist_v8": "无有效分",
@@ -242451,7 +242451,7 @@
         },
         {
           "reg_date": "2026-12-07",
-          "platform": "UNKNOWN",
+          "platform": "未知",
           "media": "ASA",
           "campaign": "Sinointeractive_asa_ios_kreditok_install_00_search_mcpt_comp_kredito_cpp_260912",
           "applist_v8": "无有效分",
