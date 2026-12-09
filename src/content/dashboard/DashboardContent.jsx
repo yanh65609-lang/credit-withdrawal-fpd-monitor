@@ -8,7 +8,7 @@ import {RegistrationMonitor} from "./RegistrationMonitor.jsx";
 import {registrationFilterIds,registrationQueryId} from "./registration-data.js";
 import {alignTrendLabels} from "./trend-labels.js";
 const tabs=[
-  {id:"registration",label:"01_注册交单率监控"},
+  {id:"registration",label:"01_注册交单率",previousLabels:["01_注册交单率监控"]},
   {id:"withdrawal",label:"02_T0/T7提现率",previousLabels:["01_T0/T7提现率"]},
   {id:"fpd",label:"03_提现订单及FPD",previousLabels:["02_提现订单及FPD"]},
 ],baseFilterIds=["credit_pass_date","original_product","product","app_version","credit_type","risk_level","platform","media"];

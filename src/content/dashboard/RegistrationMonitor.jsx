@@ -160,7 +160,7 @@ export function RegistrationMonitor({
   };
   return <>
     <header className="monitor-hero">
-      <h1>注册交单率监控</h1>
+      <h1>注册交单率</h1>
       <p>以注册日期统计。T0 观察注册后至当日结束，T7 观察注册后 7×24 小时。</p>
     </header>
     {rows.length > 0 ? <>
