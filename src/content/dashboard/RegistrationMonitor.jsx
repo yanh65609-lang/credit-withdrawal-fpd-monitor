@@ -3,6 +3,7 @@ import { DataTable, MetricCard } from "../../data-app-public.jsx";
 import { fixedDimensionOrder } from "./dimension-order.js";
 import { displayPeriod } from "./period-granularity.js";
 import {
+  registrationBucketOrder,
   registrationMaturity,
   registrationPeriods,
   registrationQueryId,
@@ -21,7 +22,7 @@ const appListNote = "AppList V8 取注册后至当日结束，各环节中最早
 const wholePeriodNote = "T7 仅统计筛选范围内所有注册日均已整日成熟的周期。";
 const dimensionOrders = {
   applist_v8: ["有有效分", "无有效分"],
-  applist_bucket: ["B0[0.405-0.429)", "B1[0.429-0.433)", "B2[0.433-0.440)", "B3[0.440-0.449)", "B4[0.449-0.462]", "-8887", "未知"],
+  applist_bucket: registrationBucketOrder,
 };
 const metrics = [
   { rate: "t0SubmitRate", title: "T0交单率", numerator: "t0_submit_numerator", denominator: "t0_submit_denominator", color: "#00a0bf" },

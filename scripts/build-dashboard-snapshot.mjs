@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { registrationBucketOrder } from '../src/content/dashboard/registration-data.js';
 const withdrawalInput=fileURLToPath(new URL('../data/withdrawal.csv',import.meta.url)).replaceAll('\\','/');
 const fpdInput=fileURLToPath(new URL('../data/fpd.csv',import.meta.url)).replaceAll('\\','/');
 const registrationInput=fileURLToPath(new URL('../data/registration.csv',import.meta.url)).replaceAll('\\','/');
@@ -23,7 +24,12 @@ const products=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.product).filt
 const originalProducts=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.original_product).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));
 const risks=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.risk_level).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));
 const appVersions=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.app_version).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));
-const filterRows=Array.from({length:Math.max(originalProducts.length,products.length,appVersions.length,risks.length)},(_,i)=>({original_product:originalProducts[i]??'',product:products[i]??'',app_version:appVersions[i]??'',risk_level:risks[i]??''}));
+const observedBuckets=new Set(registrationRows.map(row=>row.applist_bucket));
+const registrationBuckets=registrationBucketOrder.filter(bucket=>observedBuckets.has(bucket));
+const filterRows=Array.from({length:Math.max(originalProducts.length,products.length,appVersions.length,risks.length,registrationBuckets.length)},(_,i)=>({
+  original_product:originalProducts[i]??'',product:products[i]??'',app_version:appVersions[i]??'',
+  risk_level:risks[i]??'',applist_bucket:registrationBuckets[i]??''
+}));
 const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'dashboard',title:'授信后提现与FPD监控',generatedAt:new Date().toISOString(),status:'reviewed',buildStatus:'complete',
   dashboardNavigation:{legacyTabOrder:['withdrawal','fpd','registration'],defaultTabId:'withdrawal'},
   filters:[
@@ -31,6 +37,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
   {id:'registration_platform',label:'平台',field:'platform',multiple:true,defaultValue:[],queryIds:['registration_monitor']},
   {id:'registration_media',label:'媒体渠道',field:'media',multiple:true,defaultValue:[],queryIds:['registration_monitor']},
   {id:'campaign',label:'Campaign',field:'campaign',multiple:true,searchable:true,defaultValue:[],queryIds:['registration_monitor']},
+  {id:'registration_applist_bucket',label:'V8 分桶',field:'applist_bucket',multiple:true,defaultValue:[],queryIds:['filter_options','registration_monitor']},
   {id:'credit_pass_date',label:'日期范围',field:'credit_pass_date',mode:'through',defaultValue:`${dates[0]}..${dates.at(-1)}`},
   {id:'original_product',label:'原始产品',field:'original_product',multiple:true,defaultValue:[]},
   {id:'product',label:'产品',field:'product',multiple:true,defaultValue:[]},{id:'risk_level',label:'风险等级',field:'risk_level',multiple:true,defaultValue:[]},

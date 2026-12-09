@@ -10,7 +10,11 @@ const countFields = [
 ];
 
 export const registrationQueryId = "registration_monitor";
-export const registrationFilterIds = ["reg_date", "registration_platform", "registration_media", "campaign"];
+export const registrationFilterIds = ["reg_date", "registration_platform", "registration_media", "campaign", "registration_applist_bucket"];
+export const registrationBucketOrder = [
+  "B0[0.405-0.429)", "B1[0.429-0.433)", "B2[0.433-0.440)",
+  "B3[0.440-0.449)", "B4[0.449-0.462]", "-8887", "未知",
+];
 
 function totalCounts(rows) {
   const totals = Object.fromEntries(countFields.map(field => [field, 0]));
