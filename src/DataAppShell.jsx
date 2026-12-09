@@ -56,7 +56,7 @@ function ChartExportAction({ component, onSelect }) {
     ? <MenuItem icon="download" onSelect={onSelect}>Export chart</MenuItem> : null;
 }
 
-function reconcileDashboardTabs(current, authored) {
+function reconcileDashboardTabs(current, authored, legacyOrder) {
   const remainingById = new Map(authored.map((tab) => [tab.id, tab]));
   const next = current.flatMap(({ id, label }) => {
     const definition = remainingById.get(id);
@@ -68,6 +68,11 @@ function reconcileDashboardTabs(current, authored) {
     if (!remainingById.has(tab.id)) continue;
     next.push({ id: tab.id, label: tab.label });
     remainingById.delete(tab.id);
+  }
+  if (Array.isArray(legacyOrder) && next.length === legacyOrder.length
+    && next.every(({ id }, index) => id === legacyOrder[index])) {
+    const tabsById = new Map(next.map(tab => [tab.id, tab]));
+    return authored.map(({ id }) => tabsById.get(id));
   }
   return next;
 }
@@ -482,11 +487,13 @@ export function DataAppShell({
         uniqueIds.clear();
         uniqueIds.add("dashboard");
       }
-      const nextTabs = reconcileDashboardTabs(tabsRef.current, authored);
+      const navigation = snapshot.dashboardNavigation;
+      const nextTabs = reconcileDashboardTabs(tabsRef.current, authored, navigation?.legacyTabOrder);
       if (!initialAuthoredTabsRegistered.current) {
         initialAuthoredTabsRegistered.current = true;
         const requested = initialDashboardHref ? new URL(initialDashboardHref).searchParams.get("tab") : null;
-        const tabId = dashboardTabId(bindings, requested ?? activeTabRef.current);
+        const defaultTabId = bindings.find(tab => tab.id === navigation?.defaultTabId)?.id;
+        const tabId = dashboardTabId(bindings, requested ?? defaultTabId ?? activeTabRef.current);
         const scoped = dashboardTabSnapshot(snapshot, bindings, tabId);
         const state = readDashboardUrlState(scoped, authored, initialDashboardHref);
         const historyView = globalThis.history?.state?.dataAppView;
@@ -501,7 +508,7 @@ export function DataAppShell({
         setActiveTabId(nextTabs[0].id);
       }
       setTabs((current) => {
-        const next = reconcileDashboardTabs(current, authored);
+        const next = reconcileDashboardTabs(current, authored, navigation?.legacyTabOrder);
         return next.length === current.length &&
           next.every((tab, index) => tab.id === current[index].id && tab.label === current[index].label)
           ? current

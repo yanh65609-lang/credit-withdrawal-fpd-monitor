@@ -22,7 +22,9 @@ const originalProducts=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.origi
 const risks=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.risk_level).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));
 const appVersions=[...new Set([...withdrawalRows,...fpdRows].map(r=>r.app_version).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));
 const filterRows=Array.from({length:Math.max(originalProducts.length,products.length,appVersions.length,risks.length)},(_,i)=>({original_product:originalProducts[i]??'',product:products[i]??'',app_version:appVersions[i]??'',risk_level:risks[i]??''}));
-const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'dashboard',title:'授信后提现与FPD监控',generatedAt:new Date().toISOString(),status:'reviewed',buildStatus:'complete',filters:[
+const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'dashboard',title:'授信后提现与FPD监控',generatedAt:new Date().toISOString(),status:'reviewed',buildStatus:'complete',
+  dashboardNavigation:{legacyTabOrder:['withdrawal','fpd','registration'],defaultTabId:'withdrawal'},
+  filters:[
   {id:'reg_date',label:'日期范围',field:'reg_date',mode:'through',defaultValue:registrationDates.join('..'),queryIds:['registration_monitor']},
   {id:'registration_platform',label:'平台',field:'platform',multiple:true,defaultValue:[],queryIds:['registration_monitor']},
   {id:'registration_media',label:'媒体渠道',field:'media',multiple:true,defaultValue:[],queryIds:['registration_monitor']},
