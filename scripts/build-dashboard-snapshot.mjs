@@ -42,7 +42,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
     {label:'T0交单率',definition:'注册自然日内首笔申请满足投放大盘交单状态的客户数 / 当日注册客户数。'},
     {label:'T0授信通过量',definition:'首笔申请状态为 06，且实际授信通过时间落在注册自然日的客户数。'},
     {label:'T7交单率',definition:'满 7×24 小时的注册客户中，首笔申请在注册后 7×24 小时内且满足交单状态的客户数 / 同期已成熟注册客户数。'},
-    {label:'AppList V8',definition:'按注册客户取 grant / credit_old 环节最早一条全量均分。无记录或空值归未知，区间之外依底表归 -8887。'}
+    {label:'AppList V8',definition:'按雅加达时间，取客户从注册到当日结束前 pre_check 或 grant 环节最早一条全量均分。无记录或空值归未知，区间之外依底表归 -8887。'}
   ]}},
   withdrawal_monitor:{rows:withdrawalRows,source:{label:'withdrawal.csv · 授信后提现每日聚合',files:[withdrawalInput],metricDefinitions:[
     {label:'T0/T7提现申请率',definition:'窗口内首笔提现申请客户数 / 授信通过客户数；T7仅成熟客群进入分母。'},

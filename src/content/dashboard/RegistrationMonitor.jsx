@@ -17,7 +17,7 @@ const dimensions = [
   { value: "applist_v8", label: "AppList V8" },
   { value: "applist_bucket", label: "AppList 分数桶" },
 ];
-const appListNote = "AppList V8 为目前可匹配的有效分，可能在注册后生成。分组用于观察交单表现。";
+const appListNote = "AppList V8 取注册后至当日结束，pre_check 或 grant 中最早一条全量均分。";
 const wholePeriodNote = "T7 仅统计筛选范围内所有注册日均已整日成熟的周期。";
 const dimensionOrders = {
   applist_v8: ["有有效分", "无有效分"],
