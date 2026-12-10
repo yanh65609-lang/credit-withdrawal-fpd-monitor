@@ -1,4 +1,4 @@
-import React,{useEffect,useId,useMemo,useRef,useState} from "react";
+import React,{useEffect,useMemo,useRef,useState} from "react";
 import {ChartTooltip,DataTable,EvidenceChart as BaseEvidenceChart,Filters as BaseFilters,MetricCard,SegmentedControl,SectionHeader,useDataApp,useDashboardTabs} from "../../data-app-public.jsx";
 import "./dashboard.css";
 import {chartTableModel,chartTableTsv,formatTenThousandIdr,toTenThousandIdr} from "./chart-table.js";
@@ -38,33 +38,36 @@ function ws(a){const hasCreditLimit=a.some(r=>Object.hasOwn(r,"credit_pass_limit
 function fs(a){const names=["loan_order_cnt","loan_customer_cnt","loan_amt_sum","credit_limit_sum","fpd0_numerator","fpd0_denominator","fpd0_amt_numerator","fpd0_amt_denominator","fpd10_numerator","fpd10_denominator","fpd10_amt_numerator","fpd10_amt_denominator"],x=Object.fromEntries(names.map(f=>[f,sum(a,f)]));return{...x,fpd0Rate:ratio(x.fpd0_numerator,x.fpd0_denominator),fpd10Rate:ratio(x.fpd10_numerator,x.fpd10_denominator),fpd0AmountRate:ratio(x.fpd0_amt_numerator,x.fpd0_amt_denominator),fpd10AmountRate:ratio(x.fpd10_amt_numerator,x.fpd10_amt_denominator),util:ratio(x.loan_amt_sum,x.credit_limit_sum)}}
 const periods=(r,g,s)=>groups(r,g).map(([p,a])=>({period:p,label:cd(p),...s(a)}));
 const rateAliases={t0:"t0Rate",t7:"t7Rate",util:"utilizationRate",rate:"segmentRate",fa0:"fpd0AmountRate",fa3:"fpd3AmountRate",share:"segmentShare"};
-const dateScopedFilterIds=["original_product","risk_level","app_version"];
-const unscopedFilterIds=["is_t0_registration","credit_type","marketing_grade"];
-const sortedFilterIds=[...dateScopedFilterIds,...unscopedFilterIds];
 function Filters(props){
   const {queries,values,filters}=props;
   const fpd=filters.some(filter=>filter.id==="loan_type");
   const range=values.credit_pass_date??filters.find(filter=>filter.id==="credit_pass_date")?.defaultValue;
-  const productQueries=useMemo(()=>{
+  const {optionQueries,scopedFilters}=useMemo(()=>{
     const [start,end]=String(range??"all").split("..");
-    const source=queries[fpd?"loan_fpd_monitor":"withdrawal_monitor"]?.rows??[];
-    const options=Object.fromEntries(sortedFilterIds.map(field=>[field,new Set()]));
-    for(const row of source){
-      for(const field of unscopedFilterIds)if(row[field])options[field].add(row[field]);
-      const date=fpd?row.loan_date:row.credit_pass_date;
-      const inRange=start==="all"||!range||(end?date>=start&&date<=end:date<=start);
-      if(inRange&&Number(fpd?row.loan_order_cnt:row.credit_pass_customer_cnt)>0){
-        for(const field of dateScopedFilterIds)if(row[field])options[field].add(row[field]);
-      }
-    }
-    return {...queries,...Object.fromEntries(Object.entries(options).map(([field,entries])=>[
-      `date_options_${field}`,{rows:(field==="marketing_grade"
-        ?fixedDimensionOrder([...entries],marketingGradeOrder)
-        :[...entries].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))).map(value=>({[field]:value}))}
-    ]))};
-  },[queries,range,fpd]);
-  const scopedFilters=useMemo(()=>filters.map(filter=>sortedFilterIds.includes(filter.id)?{...filter,queryIds:[`date_options_${filter.id}`]}:filter),[filters]);
-  return <BaseFilters {...props} queries={productQueries} filters={scopedFilters}/>;
+    const datasets=fpd
+      ? [["loan_fpd_monitor","loan_order_cnt"]]
+      : [["withdrawal_monitor","credit_pass_customer_cnt"],["withdrawal_approval","withdrawal_pass_denominator"]];
+    const periodRows=datasets.map(([queryId,denominator])=>[
+      queryId,(queries[queryId]?.rows??[]).filter(row=>{
+        const date=row.credit_pass_date;
+        const inRange=start==="all"||(end?date>=start&&date<=end:date<=start);
+        return inRange&&Number(row[denominator])>0;
+      }),
+    ]);
+    const optionQueries={...queries};
+    const scopedFilters=filters.map(filter=>{
+      if(filter.id==="credit_pass_date")return filter;
+      const entries=periodRows
+        .filter(([queryId])=>!filter.queryIds||filter.queryIds.includes(queryId))
+        .flatMap(([,rows])=>rows.map(row=>row[filter.field]).filter(Boolean));
+      const choices=fixedDimensionOrder(entries,filter.id==="marketing_grade"?marketingGradeOrder:undefined);
+      const optionsId=`date_options_${filter.id}`;
+      optionQueries[optionsId]={rows:choices.map(value=>({[filter.field]:value}))};
+      return {...filter,queryIds:[optionsId]};
+    });
+    return {optionQueries,scopedFilters};
+  },[queries,filters,range,fpd]);
+  return <BaseFilters {...props} queries={optionQueries} filters={scopedFilters}/>;
 }
 function useResetFiltersOnEntry(snapshot,setFilter){
   const resetDone=useRef(false);
@@ -84,7 +87,7 @@ function copyText(text){
   textarea.value=text;textarea.style.position="fixed";textarea.style.opacity="0";document.body.appendChild(textarea);textarea.select();
   try{document.execCommand("copy");return Promise.resolve()}finally{textarea.remove()}
 }
-function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale,hideDormantProducts=false}){
+function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
   const model=useMemo(()=>chartTableModel(rows,spec,{inTenThousands,rowHeatScale}),[rows,spec,inTenThousands,rowHeatScale]);
   const [copied,setCopied]=useState(false);
   const copy=async()=>{try{await copyText(chartTableTsv(model));setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}};
@@ -108,23 +111,10 @@ function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale,hideDormant
     const isLow=spread>0&&values.length>=3&&Number(raw)===min;
     return <span className={`pivot-matrix-cell${isHigh?" pivot-matrix-cell--high":isLow?" pivot-matrix-cell--low":""}`}>{value}</span>;
   };
-  const scope=useId().replace(/[^a-zA-Z0-9_-]/g,"");
-  const dormantColumns=hideDormantProducts
-    ? model.columns.flatMap(({label},index)=>["CL_03","CL_04"].includes(label)?[index+1]:[])
-    : [];
-  // The table body holds only the active page, so a historical value can restore its column.
-  const emptyColumnRules=dormantColumns.map(index=>{
-    const root=`[data-product-column-scope="${scope}"]`;
-    return `${root} table:not(:has(tbody td:nth-child(${index}) [data-product-value]))
-      :is(thead th,tbody td):nth-child(${index}) { display: none; }`;
-  }).join("\n");
-  const columns=model.columns.map(({field,label,highlight},index)=>({
-    field,label,...(highlight?{renderCell:(value,row)=>dormantColumns.includes(index+1)
-      ? <span data-product-value={Number.isFinite(row.__rawValues?.[field])||undefined}>{matrixSpan(value,row,field)}</span>
-      : matrixSpan(value,row,field)}:{}),
+  const columns=model.columns.map(({field,label,highlight})=>({
+    field,label,...(highlight?{renderCell:(value,row)=>matrixSpan(value,row,field)}:{}),
   }));
-  return <div data-product-column-scope={scope} className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1-dormantColumns.length)*108}px`}:undefined}>
-    {emptyColumnRules&&<style>{emptyColumnRules}</style>}
+  return <div className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1)*108}px`}:undefined}>
     <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-shade-key">行内比较，橙低绿高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
   </div>;
 }
@@ -190,7 +180,7 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
     spec={mappedSpec} rows={plotRows} chartOptions={plotOptions}
     headerControls={<div className="chart-view-header-controls">{headerControls}{viewControl}</div>}
     renderPlot={(plot,chart)=>view==="table"
-      ? <ChartDataTable rows={mappedRows} spec={{...chart,tableSeries:spec.tableSeries}} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale} hideDormantProducts={spec.hideDormantProducts}/>
+      ? <ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>
       : renderPlot ? renderPlot(plot,chart) : plot}
     {...props}/></div>;
 }
@@ -361,6 +351,9 @@ export function DashboardContent(){
     ?["credit_pass_date","loan_date","loan_type","credit_type","original_product","product","app_version","risk_level","platform","media","loan_utilization_bucket","marketing_grade"]
     :["credit_pass_date","credit_type","is_t0_registration","original_product","product","app_version","risk_level","platform","media","credit_limit_bucket","t0_utilization_bucket","marketing_grade"];
   const rows=reviewedRows(q,fields);
+  const approvalRows=fpd?[]:reviewedRows("withdrawal_approval",[
+    "credit_pass_date","original_product","product","risk_level","credit_type","platform","media","marketing_grade",
+  ]);
   return <>
     <Filters sticky clearLabel="清除筛选" filters={snapshot.filters.filter(f=>filterIds.includes(f.id))} queries={queries}
       values={filters} onChange={setFilter} trailingControls={periodControl}/>
@@ -369,7 +362,9 @@ export function DashboardContent(){
       <p>{fpd?"FPD采用官方宽表口径；额度使用率采用实际放款本金。":"T7分母仅包含已满7×24小时的授信通过客户。"}</p>
       {!fpd&&rows.length>0&&<DailyAttribution rows={rows} grain={grain}/>}
     </header>
-    {rows.length?(fpd?<Fpd2 rows={rows} grain={grain} cp={chartProps}/>:<Withdrawal rows={rows} approvalRows={reviewedRows("withdrawal_approval",["credit_pass_date","original_product","product","risk_level","credit_type","platform","media","marketing_grade"])} grain={grain} cp={chartProps}/>)
+    {rows.length||approvalRows.length
+      ? (fpd?<Fpd2 rows={rows} grain={grain} cp={chartProps}/>
+        :<Withdrawal rows={rows} approvalRows={approvalRows} grain={grain} cp={chartProps}/>)
       :<p className="empty-state">当前筛选范围没有数据。</p>}
   </>;
 }
@@ -403,8 +398,7 @@ function WithdrawalApproval({rows,grain,dimensions,order}){
     </section>
     <EvidenceChart id="withdraw-approval" queryId={queryId} title="新客首笔提现订单通过情况"
       description="每位客户只计历史首笔有效提现申请，申请前须无正式放款。按申请日统计，跨日通过回计申请日。"
-      spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"提现订单通过率",tooltipOrder:order,tableSeries:order,
-        hideDormantProducts:dimensions.length===1&&dimensions[0]==="original_product"}}
+      spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"提现订单通过率",tooltipOrder:order}}
       rows={points} sourceRows={scoped} height={340}
       chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={points} order={order}/> }}/>
   </section>;
@@ -421,16 +415,15 @@ function Withdrawal({rows,approvalRows,grain,cp}){
     trendDimensions.map(dimension=>orderFor(dimension)),
   ):undefined,[rows,approvalRows,trendDimensions]);
   const trendRows=trendDimension==="overall"?p.map(row=>({...row,"T0 (%)":row.t0,"T7 (%)":row.t7})):segmentedTrend(rows,grain,trendDimension,ws,"t0");
-  const trendSpec=trendDimension==="overall"?{type:"line",x:"label",y:"T0 (%)",fields:["T0 (%)","T7 (%)"],yLabel:"提现申请率",showValues:true,legend:{labels:{"T0 (%)":"T0提现申请率","T7 (%)":"T7提现申请率"}}}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0提现申请率",showValues:true,tooltipOrder:trendOrder,tableSeries:trendOrder,hideDormantProducts:trendDimension==="original_product"};
+  const trendSpec=trendDimension==="overall"?{type:"line",x:"label",y:"T0 (%)",fields:["T0 (%)","T7 (%)"],yLabel:"提现申请率",showValues:true,legend:{labels:{"T0 (%)":"T0提现申请率","T7 (%)":"T7提现申请率"}}}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0提现申请率",showValues:true,tooltipOrder:trendOrder};
   const compositionDimension=trendDimension==="overall"?"media":trendDimension;
   const compositionOrder=trendOrder??orderFor(compositionDimension);
   const compositionRows=creditPassCompositionWide(rows,grain,compositionDimension,compositionOrder);
-  const compositionFields=trendOrder??fixedDimensionOrder(
+  const compositionFields=fixedDimensionOrder(
     compositionRows.flatMap(row=>Object.keys(row.__compositionDetails)),compositionOrder,
   );
   const compositionSpec={type:"stackedBar100",x:"label",y:compositionFields[0]??"share",
     fields:compositionFields,yLabel:"授信通过人数占比",showValues:false,tooltipOrder:compositionOrder,
-    hideDormantProducts:compositionDimension==="original_product",
     legend:{labels:Object.fromEntries(compositionFields.map(value=>[value,value]))}};
   const utilRows=utilDimension==="overall"?p:segmentedMetric(rows,grain,utilDimension,ws,"util"),utilSpec=utilDimension==="overall"?{type:"line",x:"label",y:"util",yLabel:"额度使用率"}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0额度使用率",showValues:true,tooltipOrder:orderFor(utilDimension)};
   const avgCreditRows=avgCreditDimension==="overall"?p.filter(x=>x.avgCreditLimit!=null):segmentedMetric(rows,grain,avgCreditDimension,ws,"avgCreditLimit","value"),avgCreditSpec=avgCreditDimension==="overall"?{type:"line",x:"label",y:"avgCreditLimit",yLabel:"人均授信额度（万 IDR）",valueDecimals:0}:{type:"line",x:"label",y:"value",series:"segment",yLabel:"人均授信额度（万 IDR）",valueDecimals:0,showValues:true,tooltipOrder:orderFor(avgCreditDimension)};

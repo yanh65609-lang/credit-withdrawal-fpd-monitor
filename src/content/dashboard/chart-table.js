@@ -117,7 +117,7 @@ function rowShadeLevels(rawValues) {
 }
 
 function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands, rowHeatScale) {
-  const seriesValues = spec.tableSeries ?? orderedSeriesValues(rows, series, spec.tooltipOrder ?? []);
+  const seriesValues = orderedSeriesValues(rows, series, spec.tooltipOrder ?? []);
   const periodValues = unique(rows.map(row => cleanText(row[x]))).reverse();
   const percent = isPercentField(measure, spec, [measure]);
   const categoryFields = new Map(seriesValues.map((value, index) => [value, `__series_${index}`]));
