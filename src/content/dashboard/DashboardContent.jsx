@@ -358,8 +358,7 @@ export function DashboardContent(){
       :<p className="empty-state">当前筛选范围没有数据。</p>}
   </>;
 }
-function WithdrawalApproval({rows,grain,options}){
-  const [dimensions,setDimensions]=useState([]);
+function WithdrawalApproval({rows,grain,dimensions}){
   const [creditDay,setCreditDay]=useState("");
   const queryId="withdrawal_approval";
   const scoped=creditDay?rows.filter(row=>row.is_t0_credit_pass===creditDay):rows;
@@ -377,16 +376,11 @@ function WithdrawalApproval({rows,grain,options}){
   const latest=groups(scoped,"day").at(-1);
   const approved=sum(latest?.[1]??[],"withdrawal_pass_numerator");
   const applications=sum(latest?.[1]??[],"withdrawal_pass_denominator");
-  const breakdowns=[
-    ...options,
-    {value:"is_t0_credit_pass",label:"是否T0授信通过"},
-  ];
   return <section className="trend-section">
     <label className="dashboard-dimension-select">是否T0授信通过 <select value={creditDay} onChange={event=>setCreditDay(event.target.value)}>
       <option value="">全部</option><option value="01_是">01_是</option><option value="02_否">02_否</option>
       <option value="03_授信日期缺失">03_授信日期缺失</option>
     </select></label>
-    <CombinationDimensionSelector value={dimensions} onChange={setDimensions} options={breakdowns}/>
     <section className="metric-grid">
       <M id="withdraw-approval-applied" q={queryId} title="提现申请单量" value={num(applications)} note={sd(latest?.[0])} rows={scoped}/>
       <M id="withdraw-approval-passed" q={queryId} title="提现通过单量" value={num(approved)} note={sd(latest?.[0])} rows={scoped}/>
@@ -424,7 +418,7 @@ function Withdrawal({rows,approvalRows,grain,cp}){
     <section className="metric-grid"><M id="credit" q={q} title="昨日通过量" value={num(latest?.credit_pass_customer_cnt)} note={sd(latest?.period)} rows={rows}/><M id="t0" q={q} title="T0提现申请率" value={pct(latest?.t0)} note={`申请人数 ${num(latest?.t0_withdraw_numerator)} / 授信通过人数 ${num(latest?.t0_withdraw_denominator)}`} rows={rows}/><M id="t0-loans" q={q} title="T0放款数" value={num(latest?.t0LoanCustomers)} note="关联昨日通过提现" rows={rows}/><M id="t7" q={q} title="T7提现申请率" value={pct(mature?.t7)} note={`最新成熟日 ${sd(mature?.period)}`} rows={rows}/><M id="util" q={q} title="T0额度使用率" value={pct(latest?.util)} note="申请金额 / 授信额度" rows={rows}/></section>
     <section className="trend-section"><CombinationDimensionSelector value={trendDimensions} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimensions(value)}} options={t0TrendOptions}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} rowHeatScale={trendDimensions.includes("media")||trendDimensions.includes("marketing_grade")} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
     <section className="trend-section"><EvidenceChart id="credit-pass-composition" queryId={q} title={trendDimension==="overall"?"授信通过人数渠道结构":`各${dimensionLabels[compositionDimension]??"分组"}授信通过人数结构`} description={`与上方T0申请率使用相同统计粒度；每期合计100%，悬浮查看各${dimensionLabels[compositionDimension]??"分组"}人数、占比及总通过人数。`} spec={compositionSpec} rows={compositionRows} sourceRows={rows} height={320} chartOptions={{tooltipContent:props=><CompositionTooltip {...props} sourceRows={compositionRows} order={compositionOrder}/>}} {...cp("credit-pass-composition")}/></section>
-    <WithdrawalApproval rows={approvalRows} grain={grain} options={t0TrendOptions}/>
+    <WithdrawalApproval rows={approvalRows} grain={grain} dimensions={trendDimensions}/>
     <section className="trend-section"><TrendDimensionSelector value={avgCreditDimension} onChange={value=>{cp("avg-credit-limit").onVisibleSeriesChange(undefined);setAvgCreditDimension(value)}} options={trendOptions}/><EvidenceChart id="avg-credit-limit" queryId={q} title={avgCreditDimension==="overall"?"授信通过客户人均授信额度":"各分组授信通过客户人均授信额度趋势"} description="授信通过额度合计 / 授信通过客户数。" spec={avgCreditSpec} rows={avgCreditRows} sourceRows={rows} height={340} amountInTenThousands {...cp("avg-credit-limit")}/></section>
     <section className="trend-section"><TrendDimensionSelector value={utilDimension} onChange={value=>{cp("util-trend").onVisibleSeriesChange(undefined);setUtilDimension(value)}} options={trendOptions}/><EvidenceChart id="util-trend" queryId={q} title={utilDimension==="overall"?"T0额度使用率趋势":"各分组T0额度使用率趋势"} spec={utilSpec} rows={utilRows} sourceRows={rows} height={340} {...cp("util-trend")}/></section>
     <section className="trend-section"><EvidenceChart id="avg-t0-credit-limit" queryId={q} title="T0提现申请客户人均授信额度" description="T0提现申请客户对应授信额度合计 / T0提现申请客户数。" spec={{type:"line",x:"label",y:"avgT0CreditLimit",yLabel:"人均授信额度（万 IDR）",valueDecimals:0}} rows={p.filter(x=>x.avgT0CreditLimit!=null)} sourceRows={rows} height={300} amountInTenThousands {...cp("avg-t0-credit-limit")}/></section>
