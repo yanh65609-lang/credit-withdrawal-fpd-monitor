@@ -30,6 +30,10 @@ DATASETS = {
          *(f"{window}_{field}" for window in ("fpd0", "fpd10") for field in
            ("numerator", "denominator", "amt_numerator", "amt_denominator"))),
     ),
+    "approval": (
+        "t6bd02a89c1804daf93b089d", "withdrawal_apply_date",
+        ("withdrawal_pass_numerator", "withdrawal_pass_denominator"),
+    ),
     "registration": (
         "cf367ee4751eb4a07a1052cb",
         "reg_date",
@@ -55,6 +59,9 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
     required = {date_key, *fields, "platform", "media"}
     if name == "registration":
         required.update({"campaign", "applist_v8", "applist_bucket"})
+    elif name == "approval":
+        required.update({"credit_type", "product", "risk_level", "marketing_grade",
+                         "credit_limit_bucket", "is_t0_credit_pass"})
     else:
         required.update({"credit_type", "product", "risk_level", "app_version"})
         required.update({"loan_type", "loan_utilization_bucket"} if name == "fpd" else
@@ -78,6 +85,8 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
             raise ValueError(f"{name} {day} 存在空值或无效数值") from exc
         if any(not value.is_finite() or value < 0 for value in values.values()):
             raise ValueError(f"{name} {day} 存在无效数值")
+        if name == "approval" and not (0 <= values["withdrawal_pass_numerator"] <= values["withdrawal_pass_denominator"]):
+            raise ValueError(f"approval {day} 通过订单分子分母不一致")
         if name == "registration":
             total = values["registration_customer_cnt"]
             if not (0 < total == values["t0_submit_denominator"]
@@ -197,11 +206,11 @@ def main():
             finished = datetime.fromisoformat(recorded).astimezone(SHANGHAI) if recorded else None
             source_times.append(f"{meta['name']} {finished.isoformat() if finished else '更新时间缺失'}")
             if (meta["status"] != "FINISHED" or not finished or finished.date() != today
-                    or (name != "registration" and finished > cutoff and not options.confirmed_early_refresh)):
+                    or (name in {"withdrawal", "fpd"} and finished > cutoff and not options.confirmed_early_refresh)):
                 invalid.append(name)
         log_summary(" · ".join(source_times))
         if invalid:
-            cutoff_label = "今日注册交单数据未更新，或提现/FPD 在北京时间 09:25 前未完成更新"
+            cutoff_label = "今日注册交单或订单通过数据未更新，或提现/FPD 在北京时间 09:25 前未完成更新"
             raise ValueError(cutoff_label + " · " + ", ".join(invalid))
         if options.confirmed_early_refresh:
             log_summary("手动复核已确认两份数据集在北京时间 09:25 前完成更新，本次读取当天最新快照。")
