@@ -366,7 +366,7 @@ function WithdrawalPivot({rows,grain,options,dimensions,numerator,denominator,ch
   const available=options.filter(option=>option.value!=="overall"&&!rowDimensions.includes(option.value));
   const columnDimension=available.some(option=>option.value===selectedColumn)?selectedColumn:"";
   const labelFor=key=>key==="period"?"统计周期":options.find(option=>option.value===key)?.label;
-  const columnSelector=<label className="trend-dimension-selector">
+  const columnSelector=<label className="dashboard-dimension-select dashboard-dimension-select--table">
     列维度
     <select value={columnDimension} onChange={event=>setSelectedColumn(event.target.value)}>
       <option value="">不展开</option>
@@ -429,9 +429,12 @@ function WithdrawalApproval({rows,grain,options}){
   const latest=groups(scoped,"day").at(-1);
   const approved=sum(latest?.[1]??[],"withdrawal_pass_numerator");
   const applications=sum(latest?.[1]??[],"withdrawal_pass_denominator");
-  const breakdowns=options.filter(option=>option.value!=="app_version");
+  const breakdowns=[
+    ...options.filter(option=>option.value!=="app_version"),
+    {value:"is_t0_credit_pass",label:"是否T0授信通过"},
+  ];
   return <section className="trend-section">
-    <label>是否T0授信通过 <select value={creditDay} onChange={event=>setCreditDay(event.target.value)}>
+    <label className="dashboard-dimension-select">是否T0授信通过 <select value={creditDay} onChange={event=>setCreditDay(event.target.value)}>
       <option value="">全部</option><option value="01_是">01_是</option><option value="02_否">02_否</option>
       <option value="03_授信日期缺失">03_授信日期缺失</option>
     </select></label>
