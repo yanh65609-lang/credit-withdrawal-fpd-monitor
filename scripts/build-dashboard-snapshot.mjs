@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { registrationBucketOrder } from '../src/content/dashboard/registration-data.js';
 const withdrawalInput=fileURLToPath(new URL('../data/withdrawal.csv',import.meta.url)).replaceAll('\\','/');
-const fpdInput=fileURLToPath(new URL('../data/fpd.csv',import.meta.url)).replaceAll('\\','/');
+const fpdInput=fileURLToPath(new URL('../data/fpd_rated.csv',import.meta.url)).replaceAll('\\','/');
 const registrationInput=fileURLToPath(new URL('../data/registration.csv',import.meta.url)).replaceAll('\\','/');
 const output=new URL('../withdrawal-fpd-snapshot.json',import.meta.url),appOutput=new URL('../src/data.json',import.meta.url);
 function parseLine(line){const cells=[];let value='',quoted=false;for(let i=0;i<line.length;i+=1){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i+=1;}else quoted=!quoted;}else if(c===','&&!quoted){cells.push(value);value='';}else value+=c;}cells.push(value);return cells;}
@@ -46,7 +46,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
   {id:'product',label:'产品',field:'product',multiple:true,defaultValue:[]},{id:'risk_level',label:'风险等级',field:'risk_level',multiple:true,defaultValue:[]},
   {id:'credit_type',label:'授信类型',field:'credit_type',multiple:true,defaultValue:[]},{id:'is_t0_registration',label:'是否T0注册',field:'is_t0_registration',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor']},{id:'platform',label:'手机系统',field:'platform',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','withdrawal_approval','loan_fpd_monitor']},{id:'app_version',label:'App版本',field:'app_version',multiple:true,defaultValue:[]},
   {id:'media',label:'媒体渠道',field:'media',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','withdrawal_approval','loan_fpd_monitor']},
-  {id:'marketing_grade',label:'营销评级',field:'marketing_grade',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','withdrawal_approval']},
+  {id:'marketing_grade',label:'营销评级',field:'marketing_grade',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','withdrawal_approval','loan_fpd_monitor']},
   {id:'loan_type',label:'首复借',field:'loan_type',multiple:true,defaultValue:[],queryIds:['loan_fpd_monitor']}],queries:{
   withdrawal_approval:{rows:approvalRows,source:{label:'提现申请日订单通过 · 观远每日聚合',files:[approvalInput],metricDefinitions:[]}},
   filter_options:{rows:filterRows,source:{label:'筛选项升序辅助维度',metricDefinitions:[]}},
@@ -68,7 +68,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
     {label:'授信通过客户额度分桶结构',definition:'各授信额度档位授信通过客户数 / 全部授信通过客户数，每期合计100%。'},
     {label:'各风险等级人均授信额度',definition:'各风险等级授信通过额度合计 / 对应授信通过客户数。'},
     {label:'T0额度使用率分桶占比',definition:'T0提现申请客户按申请金额除以授信额度划分为100%以下、100%及以上，汇总占比合计100%。'}]}},
-  loan_fpd_monitor:{rows:fpdRows,source:{label:'fpd.csv · 正式放款订单FPD每日聚合',files:[fpdInput],metricDefinitions:[
+  loan_fpd_monitor:{rows:fpdRows,source:{label:'fpd_rated.csv · 正式放款订单FPD每日聚合',files:[fpdInput],metricDefinitions:[
     {label:'FPD0和FPD10订单逾期率',definition:'逾期订单数除以已到相应观察期的全部正式放款订单数。'},
     {label:'FPD0和FPD10金额逾期率',definition:'逾期订单loan_amt除以已到相应观察期订单loan_amt。'},
     {label:'放款额度使用率',definition:'正式放款loan_amt加总除以对应授信额度加总。'}]}}

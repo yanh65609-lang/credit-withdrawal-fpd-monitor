@@ -43,6 +43,9 @@ DATASETS = {
 }
 
 
+DATASETS["fpd_rated"] = ("o6791dc000ff547a0ac4d823", *DATASETS["fpd"][1:])
+
+
 def guancli(*args):
     result = subprocess.run(
         ["guancli", "--profile", "default", "ds", *args],
@@ -64,8 +67,10 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
                          "credit_limit_bucket", "is_t0_credit_pass"})
     else:
         required.update({"credit_type", "product", "risk_level", "app_version"})
-        required.update({"loan_type", "loan_utilization_bucket"} if name == "fpd" else
+        required.update({"loan_type", "loan_utilization_bucket"} if name in {"fpd", "fpd_rated"} else
                         {"is_t0_registration", "credit_limit_bucket", "t0_utilization_bucket", "marketing_grade"})
+    if name == "fpd_rated":
+        required.add("marketing_grade")
     missing = required.difference(parsed.fieldnames or ())
     if missing:
         raise ValueError(f"{name} 缺少字段 {', '.join(sorted(missing))}")
@@ -93,7 +98,7 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
                     and values["t0_credit_pass_customer_cnt"] <= values["t0_submit_numerator"] <= total
                     and values["t7_submit_numerator"] <= values["t7_submit_denominator"] <= total):
                 raise ValueError(f"{name} {day} 注册、交单或授信通过分子分母不一致")
-        if name != "fpd" or row["loan_type"] in {"首借", "01_首笔放款"}:
+        if name not in {"fpd", "fpd_rated"} or row["loan_type"] in {"首借", "01_首笔放款"}:
             daily[day].update(values)
 
     if not dates:
@@ -118,7 +123,7 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
                     and 0 <= metrics["t7_withdraw_numerator"] <= metrics["t7_withdraw_denominator"] <= total
                     and total > 0):
                 raise ValueError(f"{name} {day} 提现分子分母不一致")
-        elif name == "fpd":
+        elif name in {"fpd", "fpd_rated"}:
             for window in ("fpd0", "fpd10"):
                 if not (0 <= metrics[f"{window}_numerator"] <= metrics[f"{window}_denominator"] <= metrics["loan_order_cnt"]
                         and 0 <= metrics[f"{window}_amt_numerator"] <= metrics[f"{window}_amt_denominator"]
@@ -217,6 +222,13 @@ def main():
         for name, (dataset_id, _, _) in DATASETS.items():
             exports[name] = guancli("preview", dataset_id, "--limit", str(LIMIT), "-f", "csv")
             datasets[name] = inspect(exports[name], name, int(metadata[name]["rowCount"]), yesterday)
+    rated = datasets["fpd_rated"]
+    original = datasets["fpd"]
+    fields = ("loan_order_cnt", *(field for field in DATASETS["fpd"][2] if field.startswith("fpd")))
+    if rated.keys() != original.keys() or any(
+        rated[day][field] != original[day][field] for day in original for field in fields
+    ):
+        raise ValueError("FPD 营销评级拆分与原数据集每日订单数或 FPD 分子分母不一致")
     readout = list(report(datasets))
     for name, csv_text in exports.items():
         (ROOT / "data" / f"{name}.csv").write_text(csv_text, encoding="utf-8")
