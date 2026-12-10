@@ -48,7 +48,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
   {id:'media',label:'媒体渠道',field:'media',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','withdrawal_approval','loan_fpd_monitor']},
   {id:'marketing_grade',label:'营销评级',field:'marketing_grade',multiple:true,defaultValue:[],queryIds:['withdrawal_monitor','withdrawal_approval','loan_fpd_monitor']},
   {id:'loan_type',label:'首复借',field:'loan_type',multiple:true,defaultValue:[],queryIds:['loan_fpd_monitor']}],queries:{
-  withdrawal_approval:{rows:approvalRows,source:{label:'提现申请日订单通过 · 观远每日聚合',files:[approvalInput],metricDefinitions:[]}},
+  withdrawal_approval:{rows:approvalRows,source:{label:'新客首笔提现申请通过 · 观远每日聚合',files:[approvalInput],metricDefinitions:[]}},
   filter_options:{rows:filterRows,source:{label:'筛选项升序辅助维度',metricDefinitions:[]}},
   registration_monitor:{rows:registrationRows,source:{label:'注册交单率监控（T0/T7） · 观远每日聚合',files:[registrationInput],metricDefinitions:[
     {label:'昨日注册量',definition:'来自 ods_t_user_info_mif，按雅加达时间取昨日的有效注册客户，一人计一次。'},

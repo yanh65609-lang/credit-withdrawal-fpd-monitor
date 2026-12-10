@@ -14,10 +14,36 @@ WITH params AS (
     CROSS JOIN params p
     WHERE a.created_time >= p.start_time AND a.created_time < p.end_time
       AND a.order_id IS NOT NULL
-), applications AS (
-    SELECT order_id, user_id, application_time, state
+), first_application_in_range AS (
+    SELECT order_id, user_id, application_time, state,
+           ROW_NUMBER() OVER (
+               PARTITION BY user_id ORDER BY application_time, order_id
+           ) AS application_rn
     FROM application_ranked
-    WHERE rn=1 AND state NOT IN ('1','WAIT_SIGN_CONTRACT','DAILY_LOAN_LIMIT_REFUSE')
+    WHERE rn=1 AND user_id IS NOT NULL
+      AND state NOT IN ('1','WAIT_SIGN_CONTRACT','DAILY_LOAN_LIMIT_REFUSE')
+), prior_applicants AS (
+    SELECT DISTINCT a.user_id
+    FROM dwd.dwd_t_payment_order_apply_new_df a
+    JOIN first_application_in_range f ON f.user_id=a.user_id AND f.application_rn=1
+    CROSS JOIN params p
+    WHERE a.created_time < p.start_time
+      AND a.order_id IS NOT NULL
+      AND a.state NOT IN ('1','WAIT_SIGN_CONTRACT','DAILY_LOAN_LIMIT_REFUSE')
+), prior_borrowers AS (
+    SELECT DISTINCT f.user_id
+    FROM first_application_in_range f
+    JOIN ods.ods_t_payment_order_mif po
+      ON po.user_id=f.user_id AND po.created_time < f.application_time
+     AND po.order_id::TEXT<>f.order_id::TEXT
+     AND po.is_delete='N'
+    WHERE f.application_rn=1
+), applications AS (
+    SELECT f.order_id, f.user_id, f.application_time, f.state
+    FROM first_application_in_range f
+    LEFT JOIN prior_applicants a ON a.user_id=f.user_id
+    LEFT JOIN prior_borrowers b ON b.user_id=f.user_id
+    WHERE f.application_rn=1 AND a.user_id IS NULL AND b.user_id IS NULL
 ), credit_base AS (
     SELECT ca.id,ca.user_id,ca.apply_id,ca.pass_time AS credit_pass_time,CAST(ca.pass_time AS DATE) AS credit_pass_date,
            CAST(ca.loan_amt AS NUMERIC(38,6)) AS credit_limit,

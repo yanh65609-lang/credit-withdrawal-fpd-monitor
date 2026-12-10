@@ -386,8 +386,8 @@ function WithdrawalApproval({rows,grain,dimensions,order}){
       <M id="withdraw-approval-passed" q={queryId} title="提现通过单量" value={num(approved)} note={sd(latest?.[0])} rows={scoped}/>
       <M id="withdraw-approval-rate" q={queryId} title="提现订单通过率" value={pct(ratio(approved,applications))} note={sd(latest?.[0])} rows={scoped}/>
     </section>
-    <EvidenceChart id="withdraw-approval" queryId={queryId} title="当日提现订单通过情况"
-      description="按提现申请日统计，跨日通过回计申请日。"
+    <EvidenceChart id="withdraw-approval" queryId={queryId} title="新客首笔提现订单通过情况"
+      description="每位客户只计历史首笔有效提现申请，申请前须无正式放款。按申请日统计，跨日通过回计申请日。"
       spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"提现订单通过率",tooltipOrder:order,tableSeries:order}}
       rows={points} sourceRows={scoped} height={340}
       chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={points} order={order}/> }}/>
