@@ -10,3 +10,17 @@ export function fixedDimensionOrder(values, preferred = []) {
     return natural(a,b);
   });
 }
+
+export function combinedDimensionOrder(tuples, preferredByDimension) {
+  const ranks = preferredByDimension.map((preferred, index) =>
+    new Map(fixedDimensionOrder(tuples.map(tuple => tuple[index]), preferred)
+      .map((value, rank) => [value, rank])));
+  const distinct = new Map(tuples.map(tuple => [tuple.join(" × "), tuple]));
+  return [...distinct.entries()].sort(([, left], [, right]) => {
+    for (const [index, rank] of ranks.entries()) {
+      const direction = rank.get(left[index]) - rank.get(right[index]);
+      if (direction) return direction;
+    }
+    return 0;
+  }).map(([label]) => label);
+}

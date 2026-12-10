@@ -29,6 +29,7 @@ main.page[data-data-app-content="dashboard"] {
 .daily-attribution-primary { border-color: #cddfd6 !important; background: #f5faf7 !important; }
 .daily-attribution .daily-attribution-note { margin-top: 9px; color: #8a948e; font-size: 11px; line-height: 1.35; }
 .metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 20px 0 24px; }
+.metric-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .metric-grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .metric-grid .metric-card { min-width: 0; border-radius: 14px; box-shadow: 0 4px 16px rgba(35, 58, 48, .045); }
 .metric-grid .metric-card:nth-child(1) { background: #f7f4ee; }
