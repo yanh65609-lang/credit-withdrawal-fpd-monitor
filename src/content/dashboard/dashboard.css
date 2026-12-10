@@ -83,6 +83,8 @@ main.page[data-data-app-content="dashboard"] {
 .chart-table-panel .table{min-width:100%}
 .chart-table-panel .table th,.chart-table-panel .table td{white-space:nowrap}
 .chart-table-panel .table td{user-select:text}
+.chart-table-panel .table th:not(:first-child){text-align:center}
+.chart-table-panel .table th:not(:first-child) button{display:block;margin-inline:auto;text-align:center}
 .chart-table-unit{font-size:.75rem;color:var(--muted);white-space:nowrap}
 .chart-table-shade-key{font-size:.75rem;color:var(--secondary);white-space:nowrap}
 .chart-table-panel--pivot .table{min-width:max(100%,var(--pivot-min-width));table-layout:fixed}
