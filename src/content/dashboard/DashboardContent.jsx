@@ -403,7 +403,8 @@ function WithdrawalApproval({rows,grain,dimensions,order}){
     </section>
     <EvidenceChart id="withdraw-approval" queryId={queryId} title="新客首笔提现订单通过情况"
       description="每位客户只计历史首笔有效提现申请，申请前须无正式放款。按申请日统计，跨日通过回计申请日。"
-      spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"提现订单通过率",tooltipOrder:order,tableSeries:order}}
+      spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"提现订单通过率",tooltipOrder:order,tableSeries:order,
+        hideDormantProducts:dimensions.length===1&&dimensions[0]==="original_product"}}
       rows={points} sourceRows={scoped} height={340}
       chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={points} order={order}/> }}/>
   </section>;
@@ -429,6 +430,7 @@ function Withdrawal({rows,approvalRows,grain,cp}){
   );
   const compositionSpec={type:"stackedBar100",x:"label",y:compositionFields[0]??"share",
     fields:compositionFields,yLabel:"授信通过人数占比",showValues:false,tooltipOrder:compositionOrder,
+    hideDormantProducts:compositionDimension==="original_product",
     legend:{labels:Object.fromEntries(compositionFields.map(value=>[value,value]))}};
   const utilRows=utilDimension==="overall"?p:segmentedMetric(rows,grain,utilDimension,ws,"util"),utilSpec=utilDimension==="overall"?{type:"line",x:"label",y:"util",yLabel:"额度使用率"}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0额度使用率",showValues:true,tooltipOrder:orderFor(utilDimension)};
   const avgCreditRows=avgCreditDimension==="overall"?p.filter(x=>x.avgCreditLimit!=null):segmentedMetric(rows,grain,avgCreditDimension,ws,"avgCreditLimit","value"),avgCreditSpec=avgCreditDimension==="overall"?{type:"line",x:"label",y:"avgCreditLimit",yLabel:"人均授信额度（万 IDR）",valueDecimals:0}:{type:"line",x:"label",y:"value",series:"segment",yLabel:"人均授信额度（万 IDR）",valueDecimals:0,showValues:true,tooltipOrder:orderFor(avgCreditDimension)};
