@@ -319,7 +319,29 @@ function DailyAttribution({rows,grain}){
     <p className="daily-attribution-note">归因同时评估结构变化、维度自身转化、覆盖率和样本量；各维度为同一批客户的不同切面，不跨维度累加。</p>
   </section>;
 }
-function segmentedTrend(rows,grain,dim,summarize,metric){return groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>dimensionValue(r,dim)).filter(v=>v!=null&&String(v).trim()!==""))].map(value=>{const x=summarize(a.filter(r=>dimensionValue(r,dim)===value)),t0=metric==="t0";return{label:cd(d),segment:String(value).replace(/^\d+_/,""),rate:x[metric],numerator:t0?x.t0_withdraw_numerator:x.fpd0_numerator,den:t0?x.t0_withdraw_denominator:x.fpd0_denominator}}).filter(x=>x.rate!=null&&x.den>0))}
+function segmentedTrend(rows,grain,dim,summarize,metric){
+  const measureFields={
+    t0:["t0_withdraw_numerator","t0_withdraw_denominator"],
+    fpd0Rate:["fpd0_numerator","fpd0_denominator"],
+    fpd0AmountRate:["fpd0_amt_numerator","fpd0_amt_denominator"],
+  };
+  const [numerator,denominator]=measureFields[metric];
+  return groups(rows,grain).flatMap(([period,periodRows])=>{
+    const segments=new Map();
+    for(const row of periodRows){
+      const value=dimensionValue(row,dim);
+      if(value==null||!String(value).trim())continue;
+      const segment=segments.get(value)??[];
+      segment.push(row);
+      segments.set(value,segment);
+    }
+    return [...segments].map(([value,segmentRows])=>{
+      const totals=summarize(segmentRows);
+      return {label:cd(period),segment:String(value).replace(/^\d+_/,""),rate:totals[metric],
+        numerator:totals[numerator],den:totals[denominator]};
+    }).filter(point=>point.rate!=null&&point.den>0);
+  });
+}
 function segmentedMetric(rows,grain,dim,summarize,metric,valueField="rate"){return groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>dimensionValue(r,dim)).filter(v=>v!=null&&String(v).trim()!==""))].map(value=>{const metricValue=summarize(a.filter(r=>dimensionValue(r,dim)===value))[metric];return{label:cd(d),segment:String(value).replace(/^\d+_/,""),[valueField]:metricValue}}).filter(x=>x[valueField]!=null))}
 function riskShares(rows,grain,field,days=30){const last=[...new Set(rows.map(r=>r.credit_pass_date))].sort().at(-1),d=new Date(`${last}T00:00:00Z`);d.setUTCDate(d.getUTCDate()-days+1);const recent=rows.filter(r=>r.credit_pass_date>=d.toISOString().slice(0,10)),risks=[...new Set(recent.map(r=>r.risk_level))].sort();return{risks,rows:groups(recent,grain).flatMap(([p,a])=>{const total=sum(a,field);return risks.map(risk=>({label:cd(p),risk,share:ratio(sum(a.filter(r=>r.risk_level===risk),field),total)??0}))})}}
 function riskCounts(rows,grain,field){const risks=[...new Set(rows.map(r=>r.risk_level))].sort();return{risks,rows:groups(rows,grain).flatMap(([p,a])=>risks.map(risk=>({label:cd(p),risk,count:sum(a.filter(r=>r.risk_level===risk),field)})).filter(r=>r.count>0))}}
@@ -454,20 +476,34 @@ function Withdrawal({rows,approvalRows,grain,cp}){
 function Fpd({rows,grain,cp}){const q="loan_fpd_monitor",p=periods(rows,grain,fs),daily=periods(rows,"day",fs),last=daily.at(-1),f0=daily.filter(x=>x.fpd0_denominator>0).at(-1),f3=daily.filter(x=>x.fpd3_denominator>0).at(-1),line=(dim)=>groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r[dim]))].sort().map(v=>{const x=fs(a.filter(r=>r[dim]===v));return{label:cd(d),segment:String(v).replace(/^\d+_/,""),rate:x.f0,den:x.fpd0_denominator}})).filter(x=>x.den>0),risk=line("risk_level"),bucket=line("loan_utilization_bucket"),dist=riskShares(rows,grain,"fpd0_numerator");return <><section className="metric-grid metric-grid--four"><M id="loans" q={q} title="最新放款单量" value={num(last?.loan_order_cnt)} note={sd(last?.period)} rows={rows}/><M id="loan-util" q={q} title="放款额度使用率" value={pct(fs(rows).util)} note="放款总额 / 授信额度总额" rows={rows}/><M id="f0" q={q} title="FPD0订单逾期率" value={pct(f0?.f0)} note={`最新有效日 ${sd(f0?.period)}`} rows={rows}/><M id="f3" q={q} title="FPD3订单逾期率" value={pct(f3?.f3)} note={`最新有效日 ${sd(f3?.period)}`} rows={rows}/></section><section className="chart-grid"><EvidenceChart id="loan-trend" queryId={q} title="放款单量趋势" spec={{type:"line",x:"label",y:"loan_order_cnt",yLabel:"放款订单数"}} rows={p} sourceRows={rows} height={300} {...cp("loan-trend")}/><EvidenceChart id="fpd-order" queryId={q} title="FPD0 / FPD3订单逾期率趋势" spec={{type:"line",x:"label",y:"f0",fields:["f0","f3"],yLabel:"订单逾期率",legend:{labels:{f0:"FPD0",f3:"FPD3"}}}} rows={p} sourceRows={rows} height={300} {...cp("fpd-order")}/></section><section className="chart-grid distribution-section"><EvidenceChart id="fpd-risk-dist" queryId={q} title="FPD0逾期订单风险等级分布" description="近一个月，每期合计100%。" spec={{type:"stackedBar100",x:"label",y:"share",series:"risk",yLabel:"订单占比"}} rows={dist.rows} sourceRows={rows} height={310} {...cp("fpd-risk-dist")}/><EvidenceChart id="fpd-amount" queryId={q} title="FPD0 / FPD3金额逾期率趋势" spec={{type:"line",x:"label",y:"fa0",fields:["fa0","fa3"],yLabel:"金额逾期率",legend:{labels:{fa0:"FPD0",fa3:"FPD3"}}}} rows={p} sourceRows={rows} height={310} {...cp("fpd-amount")}/></section><section className="chart-grid distribution-section"><EvidenceChart id="fpd-risk-rate" queryId={q} title="各风险等级FPD0逾期率趋势" spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"FPD0订单逾期率"}} rows={risk} sourceRows={rows} height={330} {...cp("fpd-risk-rate")}/><EvidenceChart id="fpd-bucket-rate" queryId={q} title="各额度使用率分桶FPD0逾期率趋势" spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"FPD0订单逾期率"}} rows={bucket} sourceRows={rows} height={330} {...cp("fpd-bucket-rate")}/></section></>}
 
 function Fpd2({rows,grain,cp}){
-  const [amountDimension,setAmountDimension]=useState("overall"),[orderDimension,setOrderDimension]=useState("overall"),[loanDimension,setLoanDimension]=useState("overall");
+  const [fpdDimensions,setFpdDimensions]=useState([]),[loanDimension,setLoanDimension]=useState("overall");
   const q="loan_fpd_monitor",all=periods(rows,grain,fs),daily=periods(rows,"day",fs),last=daily.at(-1);
   const matured=all.filter(x=>x.fpd0_denominator>0||x.fpd10_denominator>0),f0=daily.filter(x=>x.fpd0_denominator>0).at(-1),f10=daily.filter(x=>x.fpd10_denominator>0).at(-1);
   const trendOptions=[{value:"overall",label:"整体"},{value:"platform",label:"平台"},{value:"media",label:"媒体"},{value:"original_product",label:"原始产品"},{value:"product",label:"产品"},{value:"app_version",label:"App版本"},{value:"risk_level",label:"RG"},{value:"loan_type",label:"首复借"},{value:"loan_utilization_bucket",label:"额度使用率桶"},{value:"marketing_grade",label:"营销评级"}];
   const orderFor=dim=>dim==="platform"?platformOrder:dim==="media"?mediaOrder:dim==="original_product"?originalProductOrder:dim==="product"?productOrder:dim==="risk_level"?riskOrder:dim==="loan_type"?loanTypeOrder:dim==="loan_utilization_bucket"?utilizationOrder:dim==="marketing_grade"?marketingGradeOrder:undefined;
-  const amountRows=amountDimension==="overall"?matured:segmentedTrend(rows,grain,amountDimension,fs,"fpd0AmountRate"),orderRows=orderDimension==="overall"?matured:segmentedTrend(rows,grain,orderDimension,fs,"fpd0Rate");
-  const amountSpec=amountDimension==="overall"?{type:"line",x:"label",y:"fpd0AmountRate",fields:["fpd0AmountRate","fpd10AmountRate"],yLabel:"金额逾期率",legend:{labels:{fpd0AmountRate:"FPD0",fpd10AmountRate:"FPD10"}}}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"FPD0金额逾期率",showValues:true,tooltipOrder:orderFor(amountDimension)};
-  const orderSpec=orderDimension==="overall"?{type:"line",x:"label",y:"fpd0Rate",fields:["fpd0Rate","fpd10Rate"],yLabel:"订单逾期率",legend:{labels:{fpd0Rate:"FPD0",fpd10Rate:"FPD10"}}}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"FPD0订单逾期率",showValues:true,tooltipOrder:orderFor(orderDimension)};
+  const fpdDimension=fpdDimensions.length>1?fpdDimensions:fpdDimensions[0]??"overall";
+  const overall=fpdDimension==="overall";
+  const amountRows=overall?matured:segmentedTrend(rows,grain,fpdDimension,fs,"fpd0AmountRate");
+  const orderRows=overall?matured:segmentedTrend(rows,grain,fpdDimension,fs,"fpd0Rate");
+  const fpdOrder=overall?undefined:combinedDimensionOrder(
+    rows.map(row=>fpdDimensions.map(dimension=>dimensionValue(row,[dimension]))),
+    fpdDimensions.map(dimension=>orderFor(dimension)),
+  );
+  const setFpdBreakdown=value=>{
+    cp("fpd-amount").onVisibleSeriesChange(undefined);
+    cp("fpd-order").onVisibleSeriesChange(undefined);
+    setFpdDimensions(value);
+  };
+  const amountSpec=overall?{type:"line",x:"label",y:"fpd0AmountRate",fields:["fpd0AmountRate","fpd10AmountRate"],yLabel:"金额逾期率",legend:{labels:{fpd0AmountRate:"FPD0",fpd10AmountRate:"FPD10"}}}
+    :{type:"line",x:"label",y:"rate",series:"segment",yLabel:"FPD0金额逾期率",tooltipOrder:fpdOrder};
+  const orderSpec=overall?{type:"line",x:"label",y:"fpd0Rate",fields:["fpd0Rate","fpd10Rate"],yLabel:"订单逾期率",legend:{labels:{fpd0Rate:"FPD0",fpd10Rate:"FPD10"}}}
+    :{type:"line",x:"label",y:"rate",series:"segment",yLabel:"FPD0订单逾期率",tooltipOrder:fpdOrder};
   const loanRows=loanDimension==="overall"?all:groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>dimensionValue(r,loanDimension)).filter(Boolean))].map(value=>({label:cd(d),segment:String(value).replace(/^\d+_/,""),count:sum(a.filter(r=>dimensionValue(r,loanDimension)===value),"loan_order_cnt")})).filter(x=>x.count>0));
   const loanSpec=loanDimension==="overall"?{type:"line",x:"label",y:"loan_order_cnt",yLabel:"放款订单数"}:{type:"line",x:"label",y:"count",series:"segment",yLabel:"放款订单数",showValues:true,tooltipOrder:orderFor(loanDimension)};
   const segmentRows=dim=>groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r[dim]))].sort().map(v=>{const x=fs(a.filter(r=>r[dim]===v));return{label:cd(d),segment:String(v).replace(/^\d+_/,""),fpd0Rate:x.fpd0Rate,fpd0AmountRate:x.fpd0AmountRate,den:x.fpd0_denominator}})).filter(x=>x.den>0);
   return <><section className="metric-grid metric-grid--four"><M id="loans" q={q} title="最新放款单量" value={num(last?.loan_order_cnt)} note={sd(last?.period)} rows={rows}/><M id="loan-util" q={q} title="放款额度使用率" value={pct(fs(rows).util)} note="放款总额 / 授信额度总额" rows={rows}/><M id="f0" q={q} title="FPD0订单逾期率" value={pct(f0?.fpd0Rate)} note={`最新有效日 ${sd(f0?.period)}`} rows={rows}/><M id="f10" q={q} title="FPD10订单逾期率" value={pct(f10?.fpd10Rate)} note={`最新有效日 ${sd(f10?.period)}`} rows={rows}/></section>
-  <section className="trend-section"><TrendDimensionSelector value={amountDimension} onChange={value=>{cp("fpd-amount").onVisibleSeriesChange(undefined);setAmountDimension(value)}} options={trendOptions}/><EvidenceChart id="fpd-amount" queryId={q} title={amountDimension==="overall"?"FPD0 / FPD10金额逾期率趋势":"各分组FPD0金额逾期率趋势"} description="未进入观察期的日期不展示。" spec={amountSpec} rows={amountRows} sourceRows={rows} height={340} chartOptions={amountDimension==="overall"?{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={amountRows} overall order={["FPD0金额逾期率","FPD10金额逾期率"]}/>}:{}} {...cp("fpd-amount")}/></section>
-  <section className="trend-section"><TrendDimensionSelector value={orderDimension} onChange={value=>{cp("fpd-order").onVisibleSeriesChange(undefined);setOrderDimension(value)}} options={trendOptions}/><EvidenceChart id="fpd-order" queryId={q} title={orderDimension==="overall"?"FPD0 / FPD10订单逾期率趋势":"各分组FPD0订单逾期率趋势"} description="未进入观察期的日期不展示。" spec={orderSpec} rows={orderRows} sourceRows={rows} height={340} {...cp("fpd-order")}/></section>
+  <section className="trend-section"><CombinationDimensionSelector value={fpdDimensions} onChange={setFpdBreakdown} options={trendOptions}/><EvidenceChart id="fpd-amount" queryId={q} title={overall?"FPD0 / FPD10金额逾期率趋势":"各分组FPD0金额逾期率趋势"} description="未进入观察期的日期不展示。" spec={amountSpec} rows={amountRows} sourceRows={rows} height={340} chartOptions={overall?{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={amountRows} overall order={["FPD0金额逾期率","FPD10金额逾期率"]}/>}:{}} {...cp("fpd-amount")}/></section>
+  <section className="trend-section"><CombinationDimensionSelector value={fpdDimensions} onChange={setFpdBreakdown} options={trendOptions}/><EvidenceChart id="fpd-order" queryId={q} title={overall?"FPD0 / FPD10订单逾期率趋势":"各分组FPD0订单逾期率趋势"} description="未进入观察期的日期不展示。" spec={orderSpec} rows={orderRows} sourceRows={rows} height={340} {...cp("fpd-order")}/></section>
   <section className="trend-section distribution-section"><TrendDimensionSelector value={loanDimension} onChange={value=>{cp("loan-trend").onVisibleSeriesChange(undefined);setLoanDimension(value)}} options={trendOptions}/><EvidenceChart id="loan-trend" queryId={q} title={loanDimension==="overall"?"放款单量趋势":"各分组放款单量趋势"} spec={loanSpec} rows={loanRows} sourceRows={rows} height={320} {...cp("loan-trend")}/></section>
   <section className="chart-grid distribution-section"><EvidenceChart id="fpd-risk-rate" queryId={q} title="各风险等级FPD0逾期率趋势" spec={{type:"line",x:"label",y:"fpd0Rate",series:"segment",yLabel:"FPD0订单逾期率",tooltipOrder:riskOrder}} rows={segmentRows("risk_level")} sourceRows={rows} height={330} {...cp("fpd-risk-rate")}/><EvidenceChart id="fpd-risk-amount-rate" queryId={q} title="各风险等级FPD0金额逾期率趋势" spec={{type:"line",x:"label",y:"fpd0AmountRate",series:"segment",yLabel:"FPD0金额逾期率",tooltipOrder:riskOrder}} rows={segmentRows("risk_level")} sourceRows={rows} height={330} {...cp("fpd-risk-amount-rate")}/></section>
   <section className="chart-grid distribution-section"><EvidenceChart id="fpd-bucket-rate" queryId={q} title="各额度使用率分桶FPD0逾期率趋势" spec={{type:"line",x:"label",y:"fpd0Rate",series:"segment",yLabel:"FPD0订单逾期率"}} rows={segmentRows("loan_utilization_bucket")} sourceRows={rows} height={330} {...cp("fpd-bucket-rate")}/><EvidenceChart id="fpd-bucket-amount-rate" queryId={q} title="各额度使用率分桶FPD0金额逾期率趋势" spec={{type:"line",x:"label",y:"fpd0AmountRate",series:"segment",yLabel:"FPD0金额逾期率"}} rows={segmentRows("loan_utilization_bucket")} sourceRows={rows} height={330} {...cp("fpd-bucket-amount-rate")}/></section></>
