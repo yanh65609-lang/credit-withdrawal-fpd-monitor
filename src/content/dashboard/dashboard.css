@@ -53,7 +53,6 @@ main.page[data-data-app-content="dashboard"] {
   padding: 1px 4px;
   font: inherit;
 }
-.dashboard-dimension-select--table { margin-left: 2px; }
 
 .trend-dimension-selector { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 .trend-dimension-selector button { appearance: none; border: 1px solid #d9dfda; border-radius: 999px; background: #fff; color: #536059; padding: 6px 14px; font: inherit; font-size: 13px; line-height: 1; cursor: pointer; transition: background .16s ease,border-color .16s ease,color .16s ease; }

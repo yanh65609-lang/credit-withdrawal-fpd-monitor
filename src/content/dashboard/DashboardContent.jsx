@@ -113,7 +113,7 @@ function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
     <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-shade-key">行内比较，橙低绿高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
   </div>;
 }
-function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,renderTable,amountInTenThousands=false,rowHeatScale=false,chartOptions,...props}){
+function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,amountInTenThousands=false,rowHeatScale=false,chartOptions,...props}){
   const [view,setView]=useState("chart");
   const alias=field=>rateAliases[field]??field;
   const displayField=field=>/(?:Rate|Share)$/.test(alias(field))?`${alias(field)} (%)`:alias(field);
@@ -175,9 +175,7 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
     spec={mappedSpec} rows={plotRows} chartOptions={plotOptions}
     headerControls={<div className="chart-view-header-controls">{headerControls}{viewControl}</div>}
     renderPlot={(plot,chart)=>view==="table"
-      ? (renderTable
-        ? renderTable(<ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>)
-        : <ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>)
+      ? <ChartDataTable rows={mappedRows} spec={chart} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>
       : renderPlot ? renderPlot(plot,chart) : plot}
     {...props}/></div>;
 }
@@ -360,56 +358,6 @@ export function DashboardContent(){
       :<p className="empty-state">当前筛选范围没有数据。</p>}
   </>;
 }
-function WithdrawalPivot({rows,grain,options,dimensions,numerator,denominator,children}){
-  const rowDimensions=["period",...dimensions.filter(key=>key!=="overall")];
-  const [selectedColumn,setSelectedColumn]=useState("");
-  const available=options.filter(option=>option.value!=="overall"&&!rowDimensions.includes(option.value));
-  const columnDimension=available.some(option=>option.value===selectedColumn)?selectedColumn:"";
-  const labelFor=key=>key==="period"?"统计周期":options.find(option=>option.value===key)?.label;
-  const columnSelector=<label className="dashboard-dimension-select dashboard-dimension-select--table">
-    列维度
-    <select value={columnDimension} onChange={event=>setSelectedColumn(event.target.value)}>
-      <option value="">不展开</option>
-      {available.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
-    </select>
-  </label>;
-  if(!columnDimension)return <>{columnSelector}{children}</>;
-  const buckets=new Map();
-  const columnValues=new Set();
-  for(const row of rows){
-    const valueFor=key=>key==="period"?periodKey(row.credit_pass_date,grain):dimensionValue(row,[key]);
-    const values=rowDimensions.map(valueFor);
-    const key=JSON.stringify(values);
-    const column=valueFor(columnDimension);
-    const item=buckets.get(key)??{values,cells:new Map()};
-    const counts=item.cells.get(column)??[0,0];
-    counts[0]+=Number(row[numerator]??0);
-    counts[1]+=Number(row[denominator]??0);
-    item.cells.set(column,counts);
-    buckets.set(key,item);
-    columnValues.add(column);
-  }
-  const values=[...columnValues].sort((a,b)=>a.localeCompare(b,"zh-CN",{numeric:true}));
-  const labelCells=rowDimensions.map((dimension,index)=>({field:"row"+index,label:labelFor(dimension)}));
-  const dataCells=values.flatMap((value,index)=>[
-    {field:"count"+index,label:value?value+" 分子 / 分母":"分子 / 分母"},
-    {field:"rate"+index,label:value||"通过率 / 申请率"},
-  ]);
-  const displayRows=[...buckets.entries()].sort(([a],[b])=>b.localeCompare(a,"zh-CN",{numeric:true})).map(([key,item])=>{
-    const output={id:key};
-    item.values.forEach((value,index)=>{output["row"+index]=value;});
-    values.forEach((value,index)=>{
-      const counts=item.cells.get(value);
-      output["count"+index]=counts?num(counts[0])+" / "+num(counts[1]):"—";
-      output["rate"+index]=counts?pct(ratio(...counts)):"—";
-    });
-    return output;
-  });
-  return <div className="chart-table-panel">
-    {columnSelector}
-    <DataTable rows={displayRows} columns={[...labelCells,...dataCells]} rowKey="id" caption="按维度交叉统计" searchable={displayRows.length>8} compactNumbers={false}/>
-  </div>;
-}
 function WithdrawalApproval({rows,grain,options}){
   const [dimensions,setDimensions]=useState([]);
   const [creditDay,setCreditDay]=useState("");
@@ -430,7 +378,7 @@ function WithdrawalApproval({rows,grain,options}){
   const approved=sum(latest?.[1]??[],"withdrawal_pass_numerator");
   const applications=sum(latest?.[1]??[],"withdrawal_pass_denominator");
   const breakdowns=[
-    ...options.filter(option=>option.value!=="app_version"),
+    ...options,
     {value:"is_t0_credit_pass",label:"是否T0授信通过"},
   ];
   return <section className="trend-section">
@@ -448,15 +396,13 @@ function WithdrawalApproval({rows,grain,options}){
       description="按提现申请日统计，跨日通过回计申请日。"
       spec={{type:"line",x:"label",y:"rate",series:"segment",yLabel:"提现订单通过率"}}
       rows={points} sourceRows={scoped} height={340}
-      renderTable={table=> <WithdrawalPivot rows={scoped} grain={grain} options={breakdowns} dimensions={dimensions}
-        numerator="withdrawal_pass_numerator" denominator="withdrawal_pass_denominator">{table}</WithdrawalPivot>}
       chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={points}/>}}/>
   </section>;
 }
 function Withdrawal({rows,approvalRows,grain,cp}){
   const [trendDimensions,setTrendDimensions]=useState([]),[utilDimension,setUtilDimension]=useState("overall"),[avgCreditDimension,setAvgCreditDimension]=useState("overall"),[avgLoanDimension,setAvgLoanDimension]=useState("overall");
   const q="withdrawal_monitor",p=periods(rows,grain,ws),daily=periods(rows,"day",ws),latest=daily.at(-1),mature=daily.filter(x=>x.t7_withdraw_denominator>0).at(-1);
-  const trendOptions=[{value:"overall",label:"整体"},{value:"platform",label:"平台"},{value:"media",label:"媒体"},{value:"original_product",label:"原始产品"},{value:"product",label:"产品"},{value:"app_version",label:"App版本"},{value:"risk_level",label:"RG"},{value:"credit_limit_bucket",label:"授信额度桶"}];
+  const trendOptions=[{value:"overall",label:"整体"},{value:"platform",label:"平台"},{value:"media",label:"媒体"},{value:"original_product",label:"原始产品"},{value:"product",label:"产品"},{value:"risk_level",label:"RG"},{value:"credit_limit_bucket",label:"授信额度桶"}];
   const t0TrendOptions=[...trendOptions,{value:"marketing_grade",label:dimensionLabels.marketing_grade}];
   const orderFor=dim=>dim==="platform"?platformOrder:dim==="media"?mediaOrder:dim==="original_product"?originalProductOrder:dim==="product"?productOrder:dim==="risk_level"?riskOrder:dim==="credit_limit_bucket"?creditLimitOrder:dim==="marketing_grade"?marketingGradeOrder:undefined;
   const trendDimension=trendDimensions.length>1?trendDimensions:trendDimensions[0]??"overall";
@@ -476,7 +422,7 @@ function Withdrawal({rows,approvalRows,grain,cp}){
   const newCustomerRows=rows.filter(r=>r.credit_type==="01_首次授信"),versions=versionDistribution(newCustomerRows,grain),versionShareSpec={type:"stackedBar100",x:"label",y:"share",series:"version",yLabel:"客户占比",showValues:false,tooltipOrder:versions.versions},versionCountSpec={type:"stackedBar",x:"label",y:"count",series:"version",yLabel:"客户数",showValues:false,tooltipOrder:versions.versions};
   return <>
     <section className="metric-grid"><M id="credit" q={q} title="昨日通过量" value={num(latest?.credit_pass_customer_cnt)} note={sd(latest?.period)} rows={rows}/><M id="t0" q={q} title="T0提现申请率" value={pct(latest?.t0)} note={`申请人数 ${num(latest?.t0_withdraw_numerator)} / 授信通过人数 ${num(latest?.t0_withdraw_denominator)}`} rows={rows}/><M id="t0-loans" q={q} title="T0放款数" value={num(latest?.t0LoanCustomers)} note="关联昨日通过提现" rows={rows}/><M id="t7" q={q} title="T7提现申请率" value={pct(mature?.t7)} note={`最新成熟日 ${sd(mature?.period)}`} rows={rows}/><M id="util" q={q} title="T0额度使用率" value={pct(latest?.util)} note="申请金额 / 授信额度" rows={rows}/></section>
-    <section className="trend-section"><CombinationDimensionSelector value={trendDimensions} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimensions(value)}} options={t0TrendOptions}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} renderTable={table=> <WithdrawalPivot rows={rows} grain={grain} options={t0TrendOptions} dimensions={trendDimensions} numerator="t0_withdraw_numerator" denominator="t0_withdraw_denominator">{table}</WithdrawalPivot>} rowHeatScale={trendDimensions.includes("media")||trendDimensions.includes("marketing_grade")} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
+    <section className="trend-section"><CombinationDimensionSelector value={trendDimensions} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimensions(value)}} options={t0TrendOptions}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} rowHeatScale={trendDimensions.includes("media")||trendDimensions.includes("marketing_grade")} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
     <section className="trend-section"><EvidenceChart id="credit-pass-composition" queryId={q} title={trendDimension==="overall"?"授信通过人数渠道结构":`各${dimensionLabels[compositionDimension]??"分组"}授信通过人数结构`} description={`与上方T0申请率使用相同统计粒度；每期合计100%，悬浮查看各${dimensionLabels[compositionDimension]??"分组"}人数、占比及总通过人数。`} spec={compositionSpec} rows={compositionRows} sourceRows={rows} height={320} chartOptions={{tooltipContent:props=><CompositionTooltip {...props} sourceRows={compositionRows} order={compositionOrder}/>}} {...cp("credit-pass-composition")}/></section>
     <WithdrawalApproval rows={approvalRows} grain={grain} options={t0TrendOptions}/>
     <section className="trend-section"><TrendDimensionSelector value={avgCreditDimension} onChange={value=>{cp("avg-credit-limit").onVisibleSeriesChange(undefined);setAvgCreditDimension(value)}} options={trendOptions}/><EvidenceChart id="avg-credit-limit" queryId={q} title={avgCreditDimension==="overall"?"授信通过客户人均授信额度":"各分组授信通过客户人均授信额度趋势"} description="授信通过额度合计 / 授信通过客户数。" spec={avgCreditSpec} rows={avgCreditRows} sourceRows={rows} height={340} amountInTenThousands {...cp("avg-credit-limit")}/></section>
@@ -505,8 +451,8 @@ function Fpd2({rows,grain,cp}){
   const loanSpec=loanDimension==="overall"?{type:"line",x:"label",y:"loan_order_cnt",yLabel:"放款订单数"}:{type:"line",x:"label",y:"count",series:"segment",yLabel:"放款订单数",showValues:true,tooltipOrder:orderFor(loanDimension)};
   const segmentRows=dim=>groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r[dim]))].sort().map(v=>{const x=fs(a.filter(r=>r[dim]===v));return{label:cd(d),segment:String(v).replace(/^\d+_/,""),fpd0Rate:x.fpd0Rate,fpd0AmountRate:x.fpd0AmountRate,den:x.fpd0_denominator}})).filter(x=>x.den>0);
   return <><section className="metric-grid metric-grid--four"><M id="loans" q={q} title="最新放款单量" value={num(last?.loan_order_cnt)} note={sd(last?.period)} rows={rows}/><M id="loan-util" q={q} title="放款额度使用率" value={pct(fs(rows).util)} note="放款总额 / 授信额度总额" rows={rows}/><M id="f0" q={q} title="FPD0订单逾期率" value={pct(f0?.fpd0Rate)} note={`最新有效日 ${sd(f0?.period)}`} rows={rows}/><M id="f10" q={q} title="FPD10订单逾期率" value={pct(f10?.fpd10Rate)} note={`最新有效日 ${sd(f10?.period)}`} rows={rows}/></section>
-  <section className="trend-section"><TrendDimensionSelector value={amountDimension} onChange={value=>{cp("fpd-amount").onVisibleSeriesChange(undefined);setAmountDimension(value)}} options={trendOptions}/><EvidenceChart id="fpd-amount" queryId={q} title={amountDimension==="overall"?"FPD0 / FPD10金额逾期率趋势":"各分组FPD0金额逾期率趋势"} description="未进入观察期的日期不展示。" spec={amountSpec} renderTable={table=> <WithdrawalPivot rows={rows} grain={grain} options={trendOptions} dimensions={[amountDimension]} numerator="fpd0_amt_numerator" denominator="fpd0_amt_denominator">{table}</WithdrawalPivot>} rows={amountRows} sourceRows={rows} height={340} chartOptions={amountDimension==="overall"?{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={amountRows} overall order={["FPD0金额逾期率","FPD10金额逾期率"]}/>}:{}} {...cp("fpd-amount")}/></section>
-  <section className="trend-section"><TrendDimensionSelector value={orderDimension} onChange={value=>{cp("fpd-order").onVisibleSeriesChange(undefined);setOrderDimension(value)}} options={trendOptions}/><EvidenceChart id="fpd-order" queryId={q} title={orderDimension==="overall"?"FPD0 / FPD10订单逾期率趋势":"各分组FPD0订单逾期率趋势"} description="未进入观察期的日期不展示。" spec={orderSpec} renderTable={table=> <WithdrawalPivot rows={rows} grain={grain} options={trendOptions} dimensions={[orderDimension]} numerator="fpd0_numerator" denominator="fpd0_denominator">{table}</WithdrawalPivot>} rows={orderRows} sourceRows={rows} height={340} {...cp("fpd-order")}/></section>
+  <section className="trend-section"><TrendDimensionSelector value={amountDimension} onChange={value=>{cp("fpd-amount").onVisibleSeriesChange(undefined);setAmountDimension(value)}} options={trendOptions}/><EvidenceChart id="fpd-amount" queryId={q} title={amountDimension==="overall"?"FPD0 / FPD10金额逾期率趋势":"各分组FPD0金额逾期率趋势"} description="未进入观察期的日期不展示。" spec={amountSpec} rows={amountRows} sourceRows={rows} height={340} chartOptions={amountDimension==="overall"?{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={amountRows} overall order={["FPD0金额逾期率","FPD10金额逾期率"]}/>}:{}} {...cp("fpd-amount")}/></section>
+  <section className="trend-section"><TrendDimensionSelector value={orderDimension} onChange={value=>{cp("fpd-order").onVisibleSeriesChange(undefined);setOrderDimension(value)}} options={trendOptions}/><EvidenceChart id="fpd-order" queryId={q} title={orderDimension==="overall"?"FPD0 / FPD10订单逾期率趋势":"各分组FPD0订单逾期率趋势"} description="未进入观察期的日期不展示。" spec={orderSpec} rows={orderRows} sourceRows={rows} height={340} {...cp("fpd-order")}/></section>
   <section className="trend-section distribution-section"><TrendDimensionSelector value={loanDimension} onChange={value=>{cp("loan-trend").onVisibleSeriesChange(undefined);setLoanDimension(value)}} options={trendOptions}/><EvidenceChart id="loan-trend" queryId={q} title={loanDimension==="overall"?"放款单量趋势":"各分组放款单量趋势"} spec={loanSpec} rows={loanRows} sourceRows={rows} height={320} {...cp("loan-trend")}/></section>
   <section className="chart-grid distribution-section"><EvidenceChart id="fpd-risk-rate" queryId={q} title="各风险等级FPD0逾期率趋势" spec={{type:"line",x:"label",y:"fpd0Rate",series:"segment",yLabel:"FPD0订单逾期率",tooltipOrder:riskOrder}} rows={segmentRows("risk_level")} sourceRows={rows} height={330} {...cp("fpd-risk-rate")}/><EvidenceChart id="fpd-risk-amount-rate" queryId={q} title="各风险等级FPD0金额逾期率趋势" spec={{type:"line",x:"label",y:"fpd0AmountRate",series:"segment",yLabel:"FPD0金额逾期率",tooltipOrder:riskOrder}} rows={segmentRows("risk_level")} sourceRows={rows} height={330} {...cp("fpd-risk-amount-rate")}/></section>
   <section className="chart-grid distribution-section"><EvidenceChart id="fpd-bucket-rate" queryId={q} title="各额度使用率分桶FPD0逾期率趋势" spec={{type:"line",x:"label",y:"fpd0Rate",series:"segment",yLabel:"FPD0订单逾期率"}} rows={segmentRows("loan_utilization_bucket")} sourceRows={rows} height={330} {...cp("fpd-bucket-rate")}/><EvidenceChart id="fpd-bucket-amount-rate" queryId={q} title="各额度使用率分桶FPD0金额逾期率趋势" spec={{type:"line",x:"label",y:"fpd0AmountRate",series:"segment",yLabel:"FPD0金额逾期率"}} rows={segmentRows("loan_utilization_bucket")} sourceRows={rows} height={330} {...cp("fpd-bucket-amount-rate")}/></section></>
