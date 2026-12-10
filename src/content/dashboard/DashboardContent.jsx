@@ -363,7 +363,7 @@ export function DashboardContent(){
         onChange={setFilter} trailingControls={periodControl}/>
       <RegistrationMonitor rows={rows} sourceRows={queries[registrationQueryId]?.rows??emptyRegistrationRows}
         grain={grain} dateSelection={dateSelection} chartProps={chartProps} EvidenceChart={EvidenceChart}
-        TrendDimensionSelector={TrendDimensionSelector} copyText={copyText}/>
+        CombinationDimensionSelector={CombinationDimensionSelector} copyText={copyText}/>
     </>;
   }
   const fpd=activeTabId==="fpd";

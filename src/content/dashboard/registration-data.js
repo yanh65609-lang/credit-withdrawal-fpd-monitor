@@ -84,20 +84,23 @@ export function registrationSummary(rows, { completeDays, latestDate, includesLa
 }
 
 export function registrationPeriods(rows, grain, dimension, incompletePeriods) {
+  const dimensions = Array.isArray(dimension) ? dimension : dimension === "overall" ? [] : [dimension];
   const periods = new Map();
   for (const row of rows) {
     const period = periodKey(row.reg_date, grain);
     const segments = periods.get(period) ?? new Map();
-    const segment = dimension === "overall" ? "整体" : String(row[dimension] || "未知");
-    const entries = segments.get(segment) ?? [];
-    entries.push(row);
-    segments.set(segment, entries);
+    const values = dimensions.map(field => String(row[field] || "未知"));
+    const segment = values.length ? values.join(" × ") : "整体";
+    const group = segments.get(segment) ?? { values, entries: [] };
+    group.entries.push(row);
+    segments.set(segment, group);
     periods.set(period, segments);
   }
   return [...periods].sort(([a], [b]) => a.localeCompare(b)).flatMap(([period, segments]) =>
-    [...segments].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([segment, entries]) => ({
+    [...segments].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([segment, { values, entries }]) => ({
       period,
       segment,
+      segmentValues: values,
       ...registrationRates(entries, !incompletePeriods.has(period)),
     })));
 }

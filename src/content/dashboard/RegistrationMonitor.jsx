@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { DataTable, MetricCard } from "../../data-app-public.jsx";
-import { fixedDimensionOrder } from "./dimension-order.js";
+import { combinedDimensionOrder } from "./dimension-order.js";
 import { displayPeriod } from "./period-granularity.js";
 import {
   registrationBucketOrder,
@@ -33,11 +33,10 @@ const number = value => value == null ? "—" : value.toLocaleString("en-US");
 const percent = value => value == null ? "—" : `${(value * 100).toFixed(1)}%`;
 const ratioText = (row, metric) => `${number(row?.[metric.numerator])}/${number(row?.[metric.denominator])}`;
 
-function RegistrationTable({ rows, shownMetrics, dimension, title, copyText }) {
+function RegistrationTable({ rows, shownMetrics, title, copyText }) {
   const [copied, setCopied] = useState(false);
   const columns = [
     { field: "period", label: "统计周期" },
-    ...(dimension !== "overall" ? [{ field: "segment", label: "分组" }] : []),
     ...shownMetrics.flatMap(metric => [
       { field: metric.rate, label: metric.title },
       { field: metric.numerator, label: `${metric.title.slice(0, 2)}交单客户数` },
@@ -98,24 +97,23 @@ function RegistrationTooltip({ active, label, payload = [], rows, shownMetrics, 
   </div>;
 }
 
-function RegistrationTrend({ id, title, rows, sourceRows, shownMetrics, dimension, chartProps, EvidenceChart, copyText }) {
-  const grouped = dimension !== "overall";
+function RegistrationTrend({ id, title, rows, sourceRows, shownMetrics, selectedDimensions, order, chartProps, EvidenceChart, copyText }) {
+  const grouped = selectedDimensions.length > 0;
   const showT0Heatmap = grouped && shownMetrics[0] === metrics[0];
   const fields = shownMetrics.map(metric => metric.rate);
   const labels = Object.fromEntries(shownMetrics.map(metric => [metric.rate, metric.title]));
   const colors = Object.fromEntries(shownMetrics.map(metric => [`${metric.rate} (%)`, metric.color]));
-  const order = dimensionOrders[dimension] ?? [];
   const plotRows = rows.map(row => ({ ...row, label: `${displayPeriod(row.period)}\u2060` }));
   const description = [
     shownMetrics.includes(metrics[1]) ? wholePeriodNote : "",
-    dimension.startsWith("applist_") ? appListNote : "",
+    selectedDimensions.some(dimension => dimension.startsWith("applist_")) ? appListNote : "",
   ].filter(Boolean).join(" ");
   const spec = {
     type: "line",
     x: "label",
     y: fields[0],
     ...(grouped
-      ? { series: "segment", tooltipOrder: fixedDimensionOrder(rows.map(row => row.segment), order) }
+      ? { series: "segment", tooltipOrder: order }
       : { fields, legend: { labels }, colors }),
     yLabel: grouped ? shownMetrics[0].title : "交单率",
   };
@@ -123,13 +121,12 @@ function RegistrationTrend({ id, title, rows, sourceRows, shownMetrics, dimensio
     spec={spec} rows={plotRows} sourceRows={sourceRows} height={340}
     rowHeatScale={showT0Heatmap}
     chartOptions={{ tooltipContent: props => <RegistrationTooltip {...props} rows={plotRows} shownMetrics={shownMetrics} grouped={grouped} /> }}
-    renderTable={showT0Heatmap ? undefined : () => <RegistrationTable key={dimension} rows={rows} shownMetrics={shownMetrics}
-      dimension={dimension} title={title} copyText={copyText} />}
+    renderTable={showT0Heatmap ? undefined : () => <RegistrationTable rows={rows} shownMetrics={shownMetrics}
+      title={title} copyText={copyText} />}
     {...chartProps(id)} />;
 }
 
-function RegistrationDistribution({ rows, sourceRows, dimension, chartProps, EvidenceChart }) {
-  const order = fixedDimensionOrder(rows.map(row => row.segment), dimensionOrders[dimension] ?? []);
+function RegistrationDistribution({ rows, sourceRows, order, chartProps, EvidenceChart }) {
   const periods = new Map();
   for (const row of registrationDistribution(rows)) {
     const period = periods.get(row.period) ?? {
@@ -162,13 +159,16 @@ function RegistrationDistribution({ rows, sourceRows, dimension, chartProps, Evi
 }
 
 export function RegistrationMonitor({
-  sourceRows, rows, grain, dateSelection, chartProps, EvidenceChart, TrendDimensionSelector, copyText,
+  sourceRows, rows, grain, dateSelection, chartProps, EvidenceChart, CombinationDimensionSelector, copyText,
 }) {
-  const [dimension, setDimension] = useState("overall");
+  const [selectedDimensions, setSelectedDimensions] = useState([]);
   const maturity = useMemo(() => registrationMaturity(sourceRows, grain, dateSelection), [sourceRows, grain, dateSelection]);
   const summary = useMemo(() => registrationSummary(rows, maturity), [rows, maturity]);
-  const trendRows = useMemo(() => registrationPeriods(rows, grain, dimension, maturity.incompletePeriods),
-    [rows, grain, dimension, maturity]);
+  const trendRows = useMemo(() => registrationPeriods(rows, grain, selectedDimensions, maturity.incompletePeriods),
+    [rows, grain, selectedDimensions, maturity]);
+  const order = useMemo(() => selectedDimensions.length ? combinedDimensionOrder(
+    trendRows.map(row => row.segmentValues), selectedDimensions.map(field => dimensionOrders[field]),
+  ) : [], [trendRows, selectedDimensions]);
   const { latest, latestRows, t7, t7Rows, t7Date } = summary;
   const latestNote = latest ? maturity.latestDate : "当前日期范围未包含最新注册日";
   const kpis = [
@@ -179,18 +179,15 @@ export function RegistrationMonitor({
     { id: "registration-t7-submit", title: "T7交单率", value: percent(t7?.t7SubmitRate),
       note: t7 ? `最新成熟日 ${t7Date} · ${ratioText(t7, metrics[1])}` : "当前筛选没有成熟注册日", rows: t7Rows },
   ];
-  const trends = dimension === "overall"
-    ? [{ id: "registration-trend", title: "T0 / T7交单率趋势", shownMetrics: metrics }]
-    : [metrics[0]].map(metric => ({
-      id: metric === metrics[0] ? "registration-t0-trend" : "registration-t7-trend",
-      title: `各分组${metric.title}趋势`,
-      shownMetrics: [metric],
-    }));
+  const grouped = selectedDimensions.length > 0;
+  const trend = grouped
+    ? { id: "registration-t0-trend", title: "各分组T0交单率趋势", shownMetrics: [metrics[0]] }
+    : { id: "registration-trend", title: "T0 / T7交单率趋势", shownMetrics: metrics };
   const changeDimension = value => {
     for (const id of ["registration-t0-trend", "registration-t7-trend"]) {
       chartProps(id).onVisibleSeriesChange(undefined);
     }
-    setDimension(value);
+    setSelectedDimensions(value);
   };
   return <>
     <header className="monitor-hero">
@@ -204,11 +201,11 @@ export function RegistrationMonitor({
             description={note} sourceRows={metricRows} />)}
       </section>
       <section className="trend-section">
-        <TrendDimensionSelector value={dimension} onChange={changeDimension} options={dimensions} />
-        {trends.map(trend => <RegistrationTrend key={trend.id} {...trend} rows={trendRows}
-          sourceRows={rows} dimension={dimension} chartProps={chartProps} EvidenceChart={EvidenceChart} copyText={copyText} />)}
-        {dimension !== "overall" && <RegistrationDistribution rows={trendRows} sourceRows={rows}
-          dimension={dimension} chartProps={chartProps} EvidenceChart={EvidenceChart} copyText={copyText} />}
+        <CombinationDimensionSelector value={selectedDimensions} onChange={changeDimension} options={dimensions} />
+        <RegistrationTrend key={trend.id} {...trend} rows={trendRows} sourceRows={rows} selectedDimensions={selectedDimensions}
+          order={order} chartProps={chartProps} EvidenceChart={EvidenceChart} copyText={copyText} />
+        {grouped && <RegistrationDistribution rows={trendRows} sourceRows={rows}
+          order={order} chartProps={chartProps} EvidenceChart={EvidenceChart} />}
       </section>
     </> : <p className="empty-state">当前筛选范围没有注册数据。</p>}
   </>;

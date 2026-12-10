@@ -32,6 +32,23 @@ test("registration distribution retains immature periods and divides by each vis
   assert.equal(result.find(row => row.period === "2026-11-27").registration_share, 1);
 });
 
+test("registration breakdowns share observed combinations and aggregate their underlying counts", () => {
+  const source = [
+    { ...row("2026-12-04", "Android", 1, 1, 1, 1), media: "Google" },
+    { ...row("2026-12-05", "Android", 9, 9, 2, 3), media: "Google" },
+    { ...row("2026-12-05", "iOS", 4, 4, 3, 4), media: "ASA" },
+  ];
+  const { incompletePeriods } = registrationMaturity(source, "week", "all");
+  const groups = registrationPeriods(source, "week", ["platform", "media"], incompletePeriods);
+  assert.deepEqual(groups.map(group => group.segment), ["Android × Google", "iOS × ASA"]);
+  assert.deepEqual(groups[0].segmentValues, ["Android", "Google"]);
+  assert.equal(groups[0].t0SubmitRate, 3 / 10);
+  assert.equal(groups[0].t7SubmitRate, 4 / 10);
+  assert.deepEqual(registrationDistribution(groups).map(group => group.registration_share), [10 / 14, 4 / 14]);
+  const [overall] = registrationPeriods(source, "week", [], incompletePeriods);
+  assert.equal(overall.t0SubmitRate, 6 / 14);
+});
+
 test("T7 maturity uses all segments and every source date in the visible period", () => {
   const selected = row("2026-12-04", "Android", 4, 4, 2, 3);
   const source = [selected, row("2026-12-05", "iOS", 5, 2, 4, 2)];
