@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useRef,useState} from "react";
+import React,{useEffect,useId,useMemo,useRef,useState} from "react";
 import {ChartTooltip,DataTable,EvidenceChart as BaseEvidenceChart,Filters as BaseFilters,MetricCard,SegmentedControl,SectionHeader,useDataApp,useDashboardTabs} from "../../data-app-public.jsx";
 import "./dashboard.css";
 import {chartTableModel,chartTableTsv,formatTenThousandIdr,toTenThousandIdr} from "./chart-table.js";
@@ -84,7 +84,7 @@ function copyText(text){
   textarea.value=text;textarea.style.position="fixed";textarea.style.opacity="0";document.body.appendChild(textarea);textarea.select();
   try{document.execCommand("copy");return Promise.resolve()}finally{textarea.remove()}
 }
-function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
+function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale,hideDormantProducts=false}){
   const model=useMemo(()=>chartTableModel(rows,spec,{inTenThousands,rowHeatScale}),[rows,spec,inTenThousands,rowHeatScale]);
   const [copied,setCopied]=useState(false);
   const copy=async()=>{try{await copyText(chartTableTsv(model));setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}};
@@ -108,8 +108,23 @@ function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
     const isLow=spread>0&&values.length>=3&&Number(raw)===min;
     return <span className={`pivot-matrix-cell${isHigh?" pivot-matrix-cell--high":isLow?" pivot-matrix-cell--low":""}`}>{value}</span>;
   };
-  const columns=model.columns.map(({field,label,highlight})=>({field,label,...(highlight?{renderCell:(value,row)=>matrixSpan(value,row,field)}:{})}));
-  return <div className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1)*108}px`}:undefined}>
+  const scope=useId().replace(/[^a-zA-Z0-9_-]/g,"");
+  const dormantColumns=hideDormantProducts
+    ? model.columns.flatMap(({label},index)=>["CL_03","CL_04"].includes(label)?[index+1]:[])
+    : [];
+  // The table body holds only the active page, so a historical value can restore its column.
+  const emptyColumnRules=dormantColumns.map(index=>{
+    const root=`[data-product-column-scope="${scope}"]`;
+    return `${root} table:not(:has(tbody td:nth-child(${index}) [data-product-value]))
+      :is(thead th,tbody td):nth-child(${index}) { display: none; }`;
+  }).join("\n");
+  const columns=model.columns.map(({field,label,highlight},index)=>({
+    field,label,...(highlight?{renderCell:(value,row)=>dormantColumns.includes(index+1)
+      ? <span data-product-value={Number.isFinite(row.__rawValues?.[field])||undefined}>{matrixSpan(value,row,field)}</span>
+      : matrixSpan(value,row,field)}:{}),
+  }));
+  return <div data-product-column-scope={scope} className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1-dormantColumns.length)*108}px`}:undefined}>
+    {emptyColumnRules&&<style>{emptyColumnRules}</style>}
     <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-shade-key">行内比较，橙低绿高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
   </div>;
 }
@@ -175,7 +190,7 @@ function EvidenceChart({spec,rows,wrapperClassName="",headerControls,renderPlot,
     spec={mappedSpec} rows={plotRows} chartOptions={plotOptions}
     headerControls={<div className="chart-view-header-controls">{headerControls}{viewControl}</div>}
     renderPlot={(plot,chart)=>view==="table"
-      ? <ChartDataTable rows={mappedRows} spec={{...chart,tableSeries:spec.tableSeries}} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale}/>
+      ? <ChartDataTable rows={mappedRows} spec={{...chart,tableSeries:spec.tableSeries}} title={props.title} inTenThousands={amountInTenThousands} rowHeatScale={rowHeatScale} hideDormantProducts={spec.hideDormantProducts}/>
       : renderPlot ? renderPlot(plot,chart) : plot}
     {...props}/></div>;
 }
@@ -405,7 +420,7 @@ function Withdrawal({rows,approvalRows,grain,cp}){
     trendDimensions.map(dimension=>orderFor(dimension)),
   ):undefined,[rows,approvalRows,trendDimensions]);
   const trendRows=trendDimension==="overall"?p.map(row=>({...row,"T0 (%)":row.t0,"T7 (%)":row.t7})):segmentedTrend(rows,grain,trendDimension,ws,"t0");
-  const trendSpec=trendDimension==="overall"?{type:"line",x:"label",y:"T0 (%)",fields:["T0 (%)","T7 (%)"],yLabel:"提现申请率",showValues:true,legend:{labels:{"T0 (%)":"T0提现申请率","T7 (%)":"T7提现申请率"}}}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0提现申请率",showValues:true,tooltipOrder:trendOrder,tableSeries:trendOrder};
+  const trendSpec=trendDimension==="overall"?{type:"line",x:"label",y:"T0 (%)",fields:["T0 (%)","T7 (%)"],yLabel:"提现申请率",showValues:true,legend:{labels:{"T0 (%)":"T0提现申请率","T7 (%)":"T7提现申请率"}}}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0提现申请率",showValues:true,tooltipOrder:trendOrder,tableSeries:trendOrder,hideDormantProducts:trendDimension==="original_product"};
   const compositionDimension=trendDimension==="overall"?"media":trendDimension;
   const compositionOrder=trendOrder??orderFor(compositionDimension);
   const compositionRows=creditPassCompositionWide(rows,grain,compositionDimension,compositionOrder);
