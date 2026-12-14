@@ -17,6 +17,8 @@ test("wide rate charts expose period, measures, and additive numerators", () => 
   const model = chartTableModel(rows, spec);
   assert.deepEqual(model.columns.map(column => column.label), ["统计周期", "T0提现申请率", "T7提现申请率", "T0提现申请客户数", "T0授信通过客户数", "T7提现申请客户数", "T7授信通过客户数"]);
   assert.equal(model.displayRows[0]["T0 (%)"], "50.94%");
+  assert.equal(model.displayRows[0].__fractions["T0 (%)"], "1,188/2,332");
+  assert.equal(model.displayRows[0].__fractions["T7 (%)"], "1,558/2,332");
   assert.equal(model.displayRows[0].label, "11/13–11/16");
 });
 
@@ -28,6 +30,7 @@ test("long charts pivot the selected group into columns", () => {
   assert.deepEqual(model.columns.map(column => column.label), ["统计周期", "Android", "iOS"]);
   assert.equal(model.displayRows[0].__series_0, "52.34%");
   assert.equal(model.displayRows[0].__series_1, "49.10%");
+  assert.deepEqual(model.displayRows[0].__fractions, { __series_0: "523/999", __series_1: "491/999" });
   assert.equal(model.pivot, true);
 });
 

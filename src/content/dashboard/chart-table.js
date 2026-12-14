@@ -107,6 +107,30 @@ function rawMetricValue(value) {
   return Number.isFinite(numeric) ? numeric : null;
 }
 
+function rateFraction(row, measure, category) {
+  if (category && row.__compositionDetails?.[category]) {
+    const { count, total } = row.__compositionDetails[category];
+    return Number(total) > 0 ? `${Number(count).toLocaleString()}/${Number(total).toLocaleString()}` : null;
+  }
+  const fields = {
+    "T0 (%)": ["t0_withdraw_numerator", "t0_withdraw_denominator"],
+    "T7 (%)": ["t7_withdraw_numerator", "t7_withdraw_denominator"],
+    "t0Rate (%)": ["t0_withdraw_numerator", "t0_withdraw_denominator"],
+    "t7Rate (%)": ["t7_withdraw_numerator", "t7_withdraw_denominator"],
+    "utilizationRate (%)": ["un", "ud"],
+    "fpd0Rate (%)": ["fpd0_numerator", "fpd0_denominator"],
+    "fpd10Rate (%)": ["fpd10_numerator", "fpd10_denominator"],
+    "fpd0AmountRate (%)": ["fpd0_amt_numerator", "fpd0_amt_denominator"],
+    "fpd10AmountRate (%)": ["fpd10_amt_numerator", "fpd10_amt_denominator"],
+  }[measure];
+  const numerator = row.numerator ?? row[fields?.[0]];
+  const denominator = row.den ?? row[fields?.[1]];
+  if (numerator == null || denominator == null || Number(denominator) <= 0) return null;
+  const amount = row.fractionUnit === "amount" || measure.includes("AmountRate") || measure === "utilizationRate (%)";
+  const format = value => amount ? formatTenThousandIdr(value) : Number(value).toLocaleString();
+  return `${format(numerator)}/${format(denominator)}${amount ? " 万 IDR" : ""}`;
+}
+
 function rowShadeLevels(rawValues) {
   const distinctValues = [...new Set(Object.values(rawValues).filter(Number.isFinite))].sort((a, b) => a - b);
   if (distinctValues.length < 2) return {};
@@ -122,6 +146,7 @@ function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands, ro
   const percent = isPercentField(measure, spec, [measure]);
   const categoryFields = new Map(seriesValues.map((value, index) => [value, `__series_${index}`]));
   const valuesByPeriod = new Map(periodValues.map(period => [period, new Map()]));
+  const fractionsByPeriod = new Map(periodValues.map(period => [period, new Map()]));
   const heatValues = [];
 
   for (const row of rows) {
@@ -130,6 +155,7 @@ function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands, ro
     if (!valuesByPeriod.has(period) || !categoryFields.has(category)) continue;
     const raw = rawMetricValue(row[measure]);
     valuesByPeriod.get(period).set(category, row[measure]);
+    fractionsByPeriod.get(period).set(category, percent ? rateFraction(row, measure) : null);
     if (raw != null) heatValues.push(raw);
   }
 
@@ -145,15 +171,18 @@ function pivotChartTableModel(rows, spec, x, series, measure, inTenThousands, ro
   const displayRows = periodValues.map(period => {
     const periodValuesMap = valuesByPeriod.get(period);
     const rawValues = {};
+    const fractions = {};
     const entries = seriesValues.map(category => {
       const field = categoryFields.get(category);
       const raw = periodValuesMap.get(category);
       rawValues[field] = rawMetricValue(raw);
+      fractions[field] = fractionsByPeriod.get(period).get(category);
       return [field, formatMetricValue(raw, percent, inTenThousands)];
     });
     return Object.fromEntries([
       ["__rowKey", period],
       ["__rawValues", rawValues],
+      ["__fractions", fractions],
       ...(rowHeatScale ? [["__rowShades", rowShadeLevels(rawValues)]] : []),
       [x, period || "--"],
       ...entries,
@@ -198,6 +227,7 @@ export function chartTableModel(rows = [], spec = {}, { inTenThousands = false, 
   const displayRows = orderedRows.map((row, index) => Object.fromEntries([
     ["__rowKey", `${index}-${cleanText(row[x])}-${cleanText(series ? row[series] : "")}`],
     ...(isComposition ? [["__rawValues", Object.fromEntries(measures.map(field => [field, rawMetricValue(row[field])]))]] : []),
+    ["__fractions", Object.fromEntries(columns.filter(column => column.percent).map(column => [column.field, rateFraction(row, column.field, isComposition ? column.field : null)]))],
     ...columns.map(column => {
       const value = row[column.field];
       if (column.field === x || column.field === series) return [column.field, cleanText(value) || "--"];

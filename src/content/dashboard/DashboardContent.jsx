@@ -91,30 +91,31 @@ function ChartDataTable({rows,spec,title,inTenThousands,rowHeatScale}){
   const model=useMemo(()=>chartTableModel(rows,spec,{inTenThousands,rowHeatScale}),[rows,spec,inTenThousands,rowHeatScale]);
   const [copied,setCopied]=useState(false);
   const copy=async()=>{try{await copyText(chartTableTsv(model));setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{setCopied(false)}};
+  const cellContent=(value,row,field)=><>{value}{row.__fractions?.[field]&&<small className="chart-table-fraction">{row.__fractions[field]}</small>}</>;
   const matrixSpan=(value,row,field)=>{
     if(rowHeatScale&&model.pivot){
       const shade=row.__rowShades[field];
-      if(shade==null||shade===0.5)return <span className="pivot-matrix-cell">{value}</span>;
+      if(shade==null||shade===0.5)return <span className="pivot-matrix-cell">{cellContent(value,row,field)}</span>;
       const intensity=Math.abs(2*shade-1);
       return <span
         className="pivot-matrix-cell pivot-matrix-cell--row-scale"
         data-tone={shade<0.5?"low":"high"}
         data-endpoint={intensity===1||undefined}
         style={{"--pivot-fill-strength":`${Math.round(6+intensity*36)}%`}}
-      >{value}</span>;
+      >{cellContent(value,row,field)}</span>;
     }
     const raw=row.__rawValues?.[field];
     const values=Object.values(row.__rawValues??{}).filter(item=>item!=null&&item!=="").map(Number).filter(Number.isFinite);
-    if(raw==null||!Number.isFinite(Number(raw))||values.length<2)return <span className="pivot-matrix-cell">{value}</span>;
+    if(raw==null||!Number.isFinite(Number(raw))||values.length<2)return <span className="pivot-matrix-cell">{cellContent(value,row,field)}</span>;
     const min=Math.min(...values),max=Math.max(...values),spread=max-min;
     const isHigh=spread>0&&Number(raw)===max;
     const isLow=spread>0&&values.length>=3&&Number(raw)===min;
-    return <span className={`pivot-matrix-cell${isHigh?" pivot-matrix-cell--high":isLow?" pivot-matrix-cell--low":""}`}>{value}</span>;
+    return <span className={`pivot-matrix-cell${isHigh?" pivot-matrix-cell--high":isLow?" pivot-matrix-cell--low":""}`}>{cellContent(value,row,field)}</span>;
   };
   const columns=model.columns.map(({field,label,highlight})=>({
-    field,label,...(highlight?{renderCell:(value,row)=>matrixSpan(value,row,field)}:{}),
+    field,label,...(highlight?{renderCell:(value,row)=>matrixSpan(value,row,field)}:{renderCell:(value,row)=>row.__fractions?.[field]?<span className="chart-table-rate-value">{cellContent(value,row,field)}</span>:value}),
   }));
-  return <div className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1)*108}px`}:undefined}>
+  return <div className={`chart-table-panel${model.pivot?" chart-table-panel--pivot":""}`} style={model.pivot?{"--pivot-min-width":`${96+Math.max(0,model.columns.length-1)*128}px`}:undefined}>
     <DataTable rows={model.displayRows} columns={columns} rowKey="__rowKey" caption={`${title}表格${model.hasAmountValues?"（万 IDR）":""}`} searchable={model.displayRows.length>8} compactNumbers={false} toolbarControls={<><button type="button" className="chart-table-copy-button" onClick={copy}>{copied?"已复制":"复制表格"}</button>{rowHeatScale&&model.pivot&&<span className="chart-table-shade-key">行内比较，橙低绿高</span>}{model.hasAmountValues&&<span className="chart-table-unit">金额单位为万 IDR</span>}</>}/>
   </div>;
 }
@@ -338,11 +339,16 @@ function segmentedTrend(rows,grain,dim,summarize,metric){
     return [...segments].map(([value,segmentRows])=>{
       const totals=summarize(segmentRows);
       return {label:cd(period),segment:String(value).replace(/^\d+_/,""),rate:totals[metric],
-        numerator:totals[numerator],den:totals[denominator]};
+        numerator:totals[numerator],den:totals[denominator],fractionUnit:metric==="fpd0AmountRate"?"amount":undefined};
     }).filter(point=>point.rate!=null&&point.den>0);
   });
 }
-function segmentedMetric(rows,grain,dim,summarize,metric,valueField="rate"){return groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>dimensionValue(r,dim)).filter(v=>v!=null&&String(v).trim()!==""))].map(value=>{const metricValue=summarize(a.filter(r=>dimensionValue(r,dim)===value))[metric];return{label:cd(d),segment:String(value).replace(/^\d+_/,""),[valueField]:metricValue}}).filter(x=>x[valueField]!=null))}
+function segmentedMetric(rows,grain,dim,summarize,metric,valueField="rate"){
+  return groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>dimensionValue(r,dim)).filter(v=>v!=null&&String(v).trim()!==""))].map(value=>{
+    const totals=summarize(a.filter(r=>dimensionValue(r,dim)===value));
+    return{label:cd(d),segment:String(value).replace(/^\d+_/,""),[valueField]:totals[metric],...(metric==="util"?{numerator:totals.un,den:totals.ud,fractionUnit:"amount"}:{})};
+  }).filter(x=>x[valueField]!=null));
+}
 function riskShares(rows,grain,field,days=30){const last=[...new Set(rows.map(r=>r.credit_pass_date))].sort().at(-1),d=new Date(`${last}T00:00:00Z`);d.setUTCDate(d.getUTCDate()-days+1);const recent=rows.filter(r=>r.credit_pass_date>=d.toISOString().slice(0,10)),risks=[...new Set(recent.map(r=>r.risk_level))].sort();return{risks,rows:groups(recent,grain).flatMap(([p,a])=>{const total=sum(a,field);return risks.map(risk=>({label:cd(p),risk,share:ratio(sum(a.filter(r=>r.risk_level===risk),field),total)??0}))})}}
 function riskCounts(rows,grain,field){const risks=[...new Set(rows.map(r=>r.risk_level))].sort();return{risks,rows:groups(rows,grain).flatMap(([p,a])=>risks.map(risk=>({label:cd(p),risk,count:sum(a.filter(r=>r.risk_level===risk),field)})).filter(r=>r.count>0))}}
 function versionDistribution(rows,grain){const versions=[...new Set(rows.map(r=>r.app_version||"UNKNOWN"))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));return{versions,shareRows:groups(rows,grain).flatMap(([p,a])=>{const total=sum(a,"credit_pass_customer_cnt");return versions.map(version=>({label:cd(p),version,share:ratio(sum(a.filter(r=>(r.app_version||"UNKNOWN")===version),"credit_pass_customer_cnt"),total)??0}))}),countRows:groups(rows,grain).flatMap(([p,a])=>versions.map(version=>({label:cd(p),version,count:sum(a.filter(r=>(r.app_version||"UNKNOWN")===version),"credit_pass_customer_cnt")})).filter(r=>r.count>0))}}
@@ -457,15 +463,15 @@ function Withdrawal({rows,approvalRows,grain,cp}){
   const utilRows=utilDimension==="overall"?p:segmentedMetric(rows,grain,utilDimension,ws,"util"),utilSpec=utilDimension==="overall"?{type:"line",x:"label",y:"util",yLabel:"额度使用率"}:{type:"line",x:"label",y:"rate",series:"segment",yLabel:"T0额度使用率",showValues:true,tooltipOrder:dimensionOrder(utilDimensions)};
   const avgCreditRows=avgCreditDimension==="overall"?p.filter(x=>x.avgCreditLimit!=null):segmentedMetric(rows,grain,avgCreditDimension,ws,"avgCreditLimit","value"),avgCreditSpec=avgCreditDimension==="overall"?{type:"line",x:"label",y:"avgCreditLimit",yLabel:"人均授信额度（万 IDR）",valueDecimals:0}:{type:"line",x:"label",y:"value",series:"segment",yLabel:"人均授信额度（万 IDR）",valueDecimals:0,showValues:true,tooltipOrder:dimensionOrder(avgCreditDimensions)};
   const avgLoanRows=avgLoanDimension==="overall"?p.filter(x=>x.avgT0LoanAmount!=null):segmentedMetric(rows,grain,avgLoanDimension,ws,"avgT0LoanAmount","value"),avgLoanSpec=avgLoanDimension==="overall"?{type:"line",x:"label",y:"avgT0LoanAmount",yLabel:"人均放款金额（万 IDR）",valueDecimals:0}:{type:"line",x:"label",y:"value",series:"segment",yLabel:"人均放款金额（万 IDR）",valueDecimals:0,showValues:true,tooltipOrder:dimensionOrder(avgLoanDimensions)};
-  const riskTrend=groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r.risk_level))].sort().map(r=>({label:cd(d),risk:r,t0:ws(a.filter(x=>x.risk_level===r)).t0})));
+  const riskTrend=groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r.risk_level))].sort().map(r=>{const x=ws(a.filter(v=>v.risk_level===r));return{label:cd(d),risk:r,t0:x.t0,t0_withdraw_numerator:x.t0_withdraw_numerator,t0_withdraw_denominator:x.t0_withdraw_denominator}}));
   const riskCreditTrend=groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r.risk_level))].sort().map(r=>{const x=ws(a.filter(v=>v.risk_level===r));return{label:cd(d),risk:r,avgCreditLimit:x.avgCreditLimit}}).filter(x=>x.avgCreditLimit!=null));
-  const creditBucketRate=groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r.credit_limit_bucket).filter(Boolean))].sort().reverse().map(bucket=>{const x=ws(a.filter(v=>v.credit_limit_bucket===bucket));return{label:cd(d),bucket:bucket.replace(/^\d+_/,""),t0:x.t0}}).filter(x=>x.t0!=null));
+  const creditBucketRate=groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r.credit_limit_bucket).filter(Boolean))].sort().reverse().map(bucket=>{const x=ws(a.filter(v=>v.credit_limit_bucket===bucket));return{label:cd(d),bucket:bucket.replace(/^\d+_/,""),t0:x.t0,t0_withdraw_numerator:x.t0_withdraw_numerator,t0_withdraw_denominator:x.t0_withdraw_denominator}}).filter(x=>x.t0!=null));
   const creditBucketShare=groups(rows,grain).flatMap(([d,a])=>{const total=sum(a,"credit_pass_customer_cnt");return[...new Set(a.map(r=>r.credit_limit_bucket).filter(Boolean))].sort().map(bucket=>({label:cd(d),bucket:bucket.replace(/^\d+_/,""),share:ratio(sum(a.filter(v=>v.credit_limit_bucket===bucket),"credit_pass_customer_cnt"),total)??0}))});
   const bucketRows=groups(rows,grain).flatMap(([d,a])=>{const base=a.filter(r=>r.t0_utilization_bucket&&r.t0_utilization_bucket!=="\\N"),total=sum(base,"t0_withdraw_numerator");return["01_100%以下","02_100%及以上"].map(b=>({label:cd(d),bucket:b.replace(/^\d+_/,""),share:ratio(sum(base.filter(r=>r.t0_utilization_bucket===b),"t0_withdraw_numerator"),total)??0}))});
   const credit=riskShares(rows,grain,"credit_pass_customer_cnt"),t0=riskShares(rows,grain,"t0_withdraw_numerator"),creditCount=riskCounts(rows,grain,"credit_pass_customer_cnt"),t0Count=riskCounts(rows,grain,"t0_withdraw_numerator"),stack=(risks)=>({type:"stackedBar100",x:"label",y:"share",series:"risk",yLabel:"客户占比",tooltipOrder:riskOrder,legend:{labels:Object.fromEntries(risks.map(r=>[r,r]))}}),countStack=(risks)=>({type:"stackedBar",x:"label",y:"count",series:"risk",yLabel:"客户数",showValues:false,tooltipOrder:riskOrder,legend:{labels:Object.fromEntries(risks.map(r=>[r,r]))}});
   const newCustomerRows=rows.filter(r=>r.credit_type==="01_首次授信"),versions=versionDistribution(newCustomerRows,grain),versionShareSpec={type:"stackedBar100",x:"label",y:"share",series:"version",yLabel:"客户占比",showValues:false,tooltipOrder:versions.versions},versionCountSpec={type:"stackedBar",x:"label",y:"count",series:"version",yLabel:"客户数",showValues:false,tooltipOrder:versions.versions};
   return <>
-    <section className="metric-grid"><M id="credit" q={q} title="昨日通过量" value={num(latest?.credit_pass_customer_cnt)} note={sd(latest?.period)} rows={rows}/><M id="t0" q={q} title="T0提现申请率" value={pct(latest?.t0)} note={`申请人数 ${num(latest?.t0_withdraw_numerator)} / 授信通过人数 ${num(latest?.t0_withdraw_denominator)}`} rows={rows}/><M id="t0-loans" q={q} title="T0放款数" value={num(latest?.t0LoanCustomers)} note="关联昨日通过提现" rows={rows}/><M id="t7" q={q} title="T7提现申请率" value={pct(mature?.t7)} note={`最新成熟日 ${sd(mature?.period)}`} rows={rows}/><M id="util" q={q} title="T0额度使用率" value={pct(latest?.util)} note="申请金额 / 授信额度" rows={rows}/></section>
+    <section className="metric-grid"><M id="credit" q={q} title="昨日通过量" value={num(latest?.credit_pass_customer_cnt)} note={sd(latest?.period)} rows={rows}/><M id="t0" q={q} title="T0提现申请率" value={pct(latest?.t0)} note={`申请人数 ${num(latest?.t0_withdraw_numerator)} / 授信通过人数 ${num(latest?.t0_withdraw_denominator)}`} rows={rows}/><M id="t0-loans" q={q} title="T0放款数" value={num(latest?.t0LoanCustomers)} note="关联昨日通过提现" rows={rows}/><M id="t7" q={q} title="T7提现申请率" value={pct(mature?.t7)} note={`最新成熟日 ${sd(mature?.period)} · ${num(mature?.t7_withdraw_numerator)}/${num(mature?.t7_withdraw_denominator)}`} rows={rows}/><M id="util" q={q} title="T0额度使用率" value={pct(latest?.util)} note={`${formatTenThousandIdr(latest?.un)}/${formatTenThousandIdr(latest?.ud)} 万 IDR`} rows={rows}/></section>
     <section className="trend-section"><CombinationDimensionSelector value={trendDimensions} onChange={value=>{cp("withdraw").onVisibleSeriesChange(undefined);setTrendDimensions(value)}} options={trendOptionsWithMarketingGrade}/><EvidenceChart id="withdraw" queryId={q} title={trendDimension==="overall"?"T0 / T7提现申请率趋势":"各分组T0提现申请率趋势"} spec={trendSpec} rowHeatScale={trendDimensions.includes("media")||trendDimensions.includes("marketing_grade")} rows={trendRows} sourceRows={rows} height={340} chartOptions={{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={trendRows} overall={trendDimension==="overall"} order={trendDimension==="overall"?["T0 (%)","T7 (%)"]:trendOrder}/>}} wrapperClassName={trendDimension==="overall"?"withdraw-rate-trend":""} {...cp("withdraw")}/></section>
     <section className="trend-section"><EvidenceChart id="credit-pass-composition" queryId={q} title={trendDimension==="overall"?"授信通过人数渠道结构":`各${dimensionLabels[compositionDimension]??"分组"}授信通过人数结构`} description={`与上方T0申请率使用相同统计粒度；每期合计100%，悬浮查看各${dimensionLabels[compositionDimension]??"分组"}人数、占比及总通过人数。`} spec={compositionSpec} rows={compositionRows} sourceRows={rows} height={320} chartOptions={{tooltipContent:props=><CompositionTooltip {...props} sourceRows={compositionRows} order={compositionOrder}/>}} {...cp("credit-pass-composition")}/></section>
     <WithdrawalApproval rows={approvalRows} grain={grain} dimensions={trendDimensions} order={trendOrder}/>
@@ -507,7 +513,10 @@ function Fpd2({rows,grain,cp}){
     :{type:"line",x:"label",y:"rate",series:"segment",yLabel:"FPD0订单逾期率",tooltipOrder:fpdOrder};
   const loanRows=loanDimension==="overall"?all:groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>dimensionValue(r,loanDimension)).filter(Boolean))].map(value=>({label:cd(d),segment:String(value).replace(/^\d+_/,""),count:sum(a.filter(r=>dimensionValue(r,loanDimension)===value),"loan_order_cnt")})).filter(x=>x.count>0));
   const loanSpec=loanDimension==="overall"?{type:"line",x:"label",y:"loan_order_cnt",yLabel:"放款订单数"}:{type:"line",x:"label",y:"count",series:"segment",yLabel:"放款订单数",showValues:true,tooltipOrder:orderFor(loanDimension)};
-  const segmentRows=dim=>groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r[dim]))].sort().map(v=>{const x=fs(a.filter(r=>r[dim]===v));return{label:cd(d),segment:String(v).replace(/^\d+_/,""),fpd0Rate:x.fpd0Rate,fpd0AmountRate:x.fpd0AmountRate,den:x.fpd0_denominator}})).filter(x=>x.den>0);
+  const segmentRows=dim=>groups(rows,grain).flatMap(([d,a])=>[...new Set(a.map(r=>r[dim]))].sort().map(v=>{
+    const x=fs(a.filter(r=>r[dim]===v));
+    return{label:cd(d),segment:String(v).replace(/^\d+_/,""),fpd0Rate:x.fpd0Rate,fpd0AmountRate:x.fpd0AmountRate,fpd0_numerator:x.fpd0_numerator,fpd0_denominator:x.fpd0_denominator,fpd0_amt_numerator:x.fpd0_amt_numerator,fpd0_amt_denominator:x.fpd0_amt_denominator};
+  }).filter(x=>x.fpd0_denominator>0));
   return <><section className="metric-grid metric-grid--four"><M id="loans" q={q} title="最新放款单量" value={num(last?.loan_order_cnt)} note={sd(last?.period)} rows={rows}/><M id="loan-util" q={q} title="放款额度使用率" value={pct(fs(rows).util)} note="放款总额 / 授信额度总额" rows={rows}/><M id="f0" q={q} title="FPD0订单逾期率" value={pct(f0?.fpd0Rate)} note={`最新有效日 ${sd(f0?.period)}`} rows={rows}/><M id="f10" q={q} title="FPD10订单逾期率" value={pct(f10?.fpd10Rate)} note={`最新有效日 ${sd(f10?.period)}`} rows={rows}/></section>
   <section className="trend-section"><CombinationDimensionSelector value={fpdDimensions} onChange={setFpdBreakdown} options={trendOptions}/><EvidenceChart id="fpd-amount" queryId={q} title={overall?"FPD0 / FPD10金额逾期率趋势":"各分组FPD0金额逾期率趋势"} description="未进入观察期的日期不展示。" spec={amountSpec} rows={amountRows} sourceRows={rows} height={340} chartOptions={overall?{tooltipContent:props=><RateBreakdownTooltip {...props} sourceRows={amountRows} overall order={["FPD0金额逾期率","FPD10金额逾期率"]}/>}:{}} {...cp("fpd-amount")}/></section>
   <section className="trend-section"><CombinationDimensionSelector value={fpdDimensions} onChange={setFpdBreakdown} options={trendOptions}/><EvidenceChart id="fpd-order" queryId={q} title={overall?"FPD0 / FPD10订单逾期率趋势":"各分组FPD0订单逾期率趋势"} description="未进入观察期的日期不展示。" spec={orderSpec} rows={orderRows} sourceRows={rows} height={340} {...cp("fpd-order")}/></section>
