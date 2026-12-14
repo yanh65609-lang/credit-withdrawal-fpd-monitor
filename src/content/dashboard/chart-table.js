@@ -128,7 +128,7 @@ function rateFraction(row, measure, category) {
   if (numerator == null || denominator == null || Number(denominator) <= 0) return null;
   const amount = row.fractionUnit === "amount" || measure.includes("AmountRate") || measure === "utilizationRate (%)";
   const format = value => amount ? formatTenThousandIdr(value) : Number(value).toLocaleString();
-  return `${format(numerator)}/${format(denominator)}${amount ? " 万 IDR" : ""}`;
+  return `${format(numerator)}/${format(denominator)}`;
 }
 
 function rowShadeLevels(rawValues) {
