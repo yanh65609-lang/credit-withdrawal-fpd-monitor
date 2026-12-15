@@ -112,7 +112,7 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
     first_month = (source_month - timedelta(days=1)).replace(day=1)
     first_month = (first_month - timedelta(days=1)).replace(day=1)
     days = {first_month + timedelta(days=i) for i in range((start - first_month).days + 1)}
-    if days != dates or days != set(daily):
+    if (not days.issubset(dates) if name == "fpd_rated" else days != dates) or days.difference(daily):
         missing_days = sorted(days.difference(daily))
         raise ValueError(f"{name} 业务日覆盖异常，缺少日期 {', '.join(map(str, missing_days))}")
 
@@ -223,11 +223,14 @@ def main():
             log_summary("手动复核已确认两份数据集在北京时间 09:25 前完成更新，本次读取当天最新快照。")
         for name, (dataset_id, _, _) in DATASETS.items():
             if name == "fpd_rated":
-                month = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
-                month = (month - timedelta(days=1)).replace(day=1)
+                first = guancli("preview", dataset_id, "--sort-asc", "loan_date",
+                                "--columns", "loan_date", "--limit", "1", "-f", "csv")
+                earliest = date.fromisoformat(next(csv.DictReader(io.StringIO(first)))["loan_date"])
+                month = earliest.replace(day=1)
                 parts = []
                 while month < today:
-                    next_month = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
+                    next_index = month.year * 12 + month.month - 1 + 3
+                    next_month = date(next_index // 12, next_index % 12 + 1, 1)
                     part = guancli("preview", dataset_id, "--limit", str(LIMIT), "-f", "csv",
                                    "--filter", f"loan_date GE {month}",
                                    "--filter", f"loan_date LT {next_month}")
@@ -245,7 +248,7 @@ def main():
     rated = datasets["fpd_rated"]
     original = datasets["fpd"]
     fields = ("loan_order_cnt", *(field for field in DATASETS["fpd"][2] if field.startswith("fpd")))
-    if rated.keys() != original.keys() or any(
+    if not original.keys() <= rated.keys() or any(
         rated[day][field] != original[day][field] for day in original for field in fields
     ):
         raise ValueError("FPD 营销评级拆分与原数据集每日订单数或 FPD 分子分母不一致")
