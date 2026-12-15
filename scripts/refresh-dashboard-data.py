@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHANGHAI = timezone(timedelta(hours=8))
-LIMIT = 60000
+LIMIT = 100000
 DATASETS = {
     "withdrawal": (
         "xb904dccda30f4b37bdde470",
