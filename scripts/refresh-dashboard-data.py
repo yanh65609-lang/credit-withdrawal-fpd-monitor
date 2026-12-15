@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHANGHAI = timezone(timedelta(hours=8))
-LIMIT = 100000
+LIMIT = 60000
 DATASETS = {
     "withdrawal": (
         "xb904dccda30f4b37bdde470",
@@ -103,7 +103,7 @@ def inspect(csv_text, name, expected_rows=None, expected_date=None):
 
     if not dates:
         raise ValueError(f"{name} 导出为空")
-    if count >= LIMIT or (expected_rows is not None and count != expected_rows):
+    if (name != "fpd_rated" and count >= LIMIT) or (expected_rows is not None and count != expected_rows):
         raise ValueError(f"{name} 行数 {count:,} 与预期 {expected_rows} 不符或达到导出上限")
     if expected_date is not None and max(dates) != expected_date:
         raise ValueError(f"{name} 最新业务日 {max(dates)}，预期 {expected_date}")
@@ -222,7 +222,25 @@ def main():
         if options.confirmed_early_refresh:
             log_summary("手动复核已确认两份数据集在北京时间 09:25 前完成更新，本次读取当天最新快照。")
         for name, (dataset_id, _, _) in DATASETS.items():
-            exports[name] = guancli("preview", dataset_id, "--limit", str(LIMIT), "-f", "csv")
+            if name == "fpd_rated":
+                month = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+                month = (month - timedelta(days=1)).replace(day=1)
+                parts = []
+                while month < today:
+                    next_month = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
+                    part = guancli("preview", dataset_id, "--limit", str(LIMIT), "-f", "csv",
+                                   "--filter", f"loan_date GE {month}",
+                                   "--filter", f"loan_date LT {next_month}")
+                    lines = part.splitlines()
+                    if len(lines) - 1 >= LIMIT:
+                        raise ValueError(f"FPD 营销评级 {month} 分月导出达到上限")
+                    if parts and lines[0] != parts[0][0]:
+                        raise ValueError("FPD 营销评级分月导出字段不一致")
+                    parts.append(lines)
+                    month = next_month
+                exports[name] = "\n".join([*parts[0], *(line for part in parts[1:] for line in part[1:])]) + "\n"
+            else:
+                exports[name] = guancli("preview", dataset_id, "--limit", str(LIMIT), "-f", "csv")
             datasets[name] = inspect(exports[name], name, int(metadata[name]["rowCount"]), yesterday)
     rated = datasets["fpd_rated"]
     original = datasets["fpd"]
