@@ -94,7 +94,6 @@ WITH params AS (
     JOIN ods.ods_t_device_info_mif d
       ON d.user_id=cb.user_id AND d.created_time<=cb.credit_pass_time
      AND NULLIF(TRIM(d.platform),'') IS NOT NULL
-    WHERE cb.credit_pass_date>=DATE '2026-12-04'
 ), marketing_grade_ranked AS (
     SELECT cb.id,
            NULLIF(UPPER(TRIM(r.rule_result)), '') AS marketing_grade,
@@ -111,14 +110,11 @@ WITH params AS (
      AND r.ru_nm=CASE WHEN mp.platform='android' THEN '*mktGroup'
                       WHEN mp.platform IN ('ios','iphone') THEN '*limitGroup' END
      AND r.rule_set_time<=cb.credit_pass_time
-    WHERE cb.credit_pass_date>=DATE '2026-12-04'
-      AND r.day_key>='2026-12-04'
-      AND r.ru_nm IN ('*mktGroup','*limitGroup')
 ), detail AS (
     SELECT cb.credit_pass_date,cb.user_id,cb.credit_type,cb.risk_level,cb.product,cb.app_version,
            COALESCE(pd.platform,'未知') AS platform,COALESCE(md.media,'空值') AS media,
-           CASE WHEN cb.credit_pass_date<DATE '2026-12-04' THEN '未评级'
-                WHEN mg.marketing_grade IN ('A','B','C') THEN mg.marketing_grade
+           CASE WHEN mg.marketing_grade IN ('A','B','C') THEN mg.marketing_grade
+                WHEN mg.marketing_grade IS NULL THEN '未评级'
                 ELSE 'FF' END AS marketing_grade,
            CASE WHEN ur.reg_date IS NULL THEN '03_注册日期缺失'
                 WHEN ur.reg_date=cb.credit_pass_date THEN '01_是'

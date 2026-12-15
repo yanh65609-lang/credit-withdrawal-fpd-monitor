@@ -78,7 +78,6 @@ WITH params AS (
     JOIN ods.ods_t_device_info_mif d
       ON d.user_id::TEXT=cb.user_id::TEXT AND d.created_time<=cb.credit_pass_time
      AND NULLIF(TRIM(d.platform),'') IS NOT NULL
-    WHERE CAST(cb.credit_pass_time AS DATE)>=DATE '2026-12-04'
 ), marketing_grade_ranked AS (
     SELECT cb.order_id,
            NULLIF(UPPER(TRIM(r.rule_result)), '') AS marketing_grade,
@@ -95,14 +94,12 @@ WITH params AS (
      AND r.ru_nm=CASE WHEN mp.platform='android' THEN '*mktGroup'
                       WHEN mp.platform IN ('ios','iphone') THEN '*limitGroup' END
      AND r.rule_set_time<=cb.credit_pass_time
-    WHERE CAST(cb.credit_pass_time AS DATE)>=DATE '2026-12-04'
-      AND r.day_key>='2026-12-04'
-      AND r.ru_nm IN ('*mktGroup','*limitGroup')
 ), detail AS (
     SELECT fb.loan_date,fb.order_id,fb.user_id,fb.loan_type,fb.credit_type,fb.risk_level,fb.product,fb.credit_pass_time,fb.app_version,
            fb.platform,
-           CASE WHEN fb.credit_pass_time IS NULL OR CAST(fb.credit_pass_time AS DATE)<DATE '2026-12-04' THEN '未评级'
-                WHEN mg.marketing_grade IN ('A','B','C') THEN mg.marketing_grade ELSE 'FF' END AS marketing_grade,
+           CASE WHEN mg.marketing_grade IN ('A','B','C') THEN mg.marketing_grade
+                WHEN mg.marketing_grade IS NULL THEN '未评级'
+                ELSE 'FF' END AS marketing_grade,
            COALESCE(md.media,'空值') AS media,
            CASE WHEN fb.credit_limit IS NULL OR fb.credit_limit<=0 THEN '00_额度缺失'
                 WHEN fb.actual_loan_amt<fb.credit_limit THEN '01_100%以下' ELSE '02_100%及以上' END AS loan_utilization_bucket,
