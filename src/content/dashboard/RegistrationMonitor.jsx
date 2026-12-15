@@ -141,7 +141,7 @@ function RegistrationDistribution({ rows, sourceRows, order, chartProps, Evidenc
   const tooltip = ({ active, label, payload = [] }) => {
     if (!active || !payload.length) return null;
     const row = payload[0].payload;
-    return <div className="chart-tooltip dashboard-rate-tooltip">
+    return <div className="chart-tooltip dashboard-rate-tooltip dashboard-distribution-tooltip">
       <strong>{label}</strong>
       {order.filter(segment => row.details[segment] != null).map(segment =>
         <span key={segment}><span>{segment}</span>

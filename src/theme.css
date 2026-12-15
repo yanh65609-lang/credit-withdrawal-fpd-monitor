@@ -45,3 +45,19 @@
 :root:is([data-app-theme="original"], [data-app-theme="codex-classic"]) {
   --dashboard-background: light-dark(color-mix(in srgb, var(--background) 98.6%, var(--text)), var(--background));
 }
+
+.dashboard-distribution-tooltip {
+  min-width: min(350px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 24px));
+}
+.dashboard-distribution-tooltip > span {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.dashboard-distribution-tooltip > span > b {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-left: 0;
+}
