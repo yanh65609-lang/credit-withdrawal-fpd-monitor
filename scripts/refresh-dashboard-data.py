@@ -158,8 +158,10 @@ def report(datasets):
     yield f"- {t7_dates[0] + timedelta(days=1)} 至 {latest} 的 T7 客群尚未整日成熟"
     for window in ("fpd0", "fpd10"):
         mature = sorted((day for day, row in fpd.items() if
-                         row[f"{window}_denominator"] == row["loan_order_cnt"]
+                         row[f"{window}_denominator"] > 0
                          and row[f"{window}_amt_denominator"] > 0), reverse=True)
+        if len(mature) < 2 or mature[0] - mature[1] != timedelta(days=1):
+            raise ValueError(f"首借 {window.upper()} 缺少连续两个有成熟订单的日期")
         yield compare(f"首借 {window.upper()} 金额（IDR）", fpd, mature,
                       f"{window}_amt_numerator", f"{window}_amt_denominator")
         yield compare(f"首借 {window.upper()} 订单", fpd, mature, f"{window}_numerator", f"{window}_denominator")
