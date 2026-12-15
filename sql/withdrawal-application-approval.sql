@@ -106,7 +106,7 @@ WITH params AS (
     JOIN ods.ods_t_device_info_mif d
       ON d.user_id=cb.user_id AND d.created_time<=cb.credit_pass_time
      AND NULLIF(TRIM(d.platform),'') IS NOT NULL
-    WHERE cb.credit_pass_date>=DATE '2026-12-04'
+    WHERE cb.credit_pass_date>=DATE '2026-11-26'
 ), marketing_grade_ranked AS (
     SELECT cb.id,
            NULLIF(UPPER(TRIM(r.rule_result)), '') AS marketing_grade,
@@ -117,15 +117,15 @@ WITH params AS (
            ) AS rn
     FROM matched_credit cb
     JOIN marketing_grade_platform_ranked mp ON mp.id=cb.id AND mp.rn=1
+      AND ((mp.platform IN ('ios','iphone') AND cb.credit_pass_date>=DATE '2026-11-26')
+        OR (mp.platform='android' AND cb.credit_pass_date>=DATE '2026-12-04'))
     JOIN dwd.dwd_t_idn_indonesia_kreditok_ruleset_run_log_p0_wide_hf r
       ON r.uid=cb.user_id AND r.biz_no::TEXT=cb.apply_id::TEXT
      AND r.step='grant'
      AND r.ru_nm=CASE WHEN mp.platform='android' THEN '*mktGroup'
                       WHEN mp.platform IN ('ios','iphone') THEN '*limitGroup' END
      AND r.rule_set_time<=cb.credit_pass_time
-    WHERE cb.credit_pass_date>=DATE '2026-12-04'
-      AND r.day_key>='2026-12-04'
-      AND r.ru_nm IN ('*mktGroup','*limitGroup')
+    WHERE r.ru_nm IN ('*mktGroup','*limitGroup')
 ), detail AS (
     SELECT CAST(a.application_time AS DATE) AS withdrawal_apply_date,
            COALESCE(cb.credit_type,'未知') AS credit_type,
@@ -136,7 +136,7 @@ WITH params AS (
            CASE WHEN cb.credit_pass_date IS NULL THEN '03_授信日期缺失'
                 WHEN cb.credit_pass_date=CAST(a.application_time AS DATE) THEN '01_是'
                 ELSE '02_否' END AS is_t0_credit_pass,
-           CASE WHEN cb.credit_pass_date IS NULL OR cb.credit_pass_date<DATE '2026-12-04' THEN '未评级'
+           CASE WHEN cb.credit_pass_date IS NULL OR mg.marketing_grade IS NULL THEN '未评级'
                 WHEN mg.marketing_grade IN ('A','B','C') THEN mg.marketing_grade
                 ELSE 'FF' END AS marketing_grade,
            CASE WHEN cb.credit_limit IS NULL OR cb.credit_limit=0 THEN '00_无额度/异常'

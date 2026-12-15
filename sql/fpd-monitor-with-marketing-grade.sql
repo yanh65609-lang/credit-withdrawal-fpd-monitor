@@ -88,6 +88,8 @@ WITH params AS (
            ) AS rn
     FROM fpd_credit_base cb
     JOIN marketing_grade_platform_ranked mp ON mp.order_id=cb.order_id AND mp.rn=1
+      AND ((mp.platform IN ('ios','iphone') AND cb.loan_date>=DATE '2026-11-26')
+        OR (mp.platform='android' AND cb.loan_date>=DATE '2026-12-04'))
     JOIN dwd.dwd_t_idn_indonesia_kreditok_ruleset_run_log_p0_wide_hf r
       ON r.uid::TEXT=cb.user_id::TEXT AND r.biz_no::TEXT=cb.credit_id::TEXT
      AND r.step='grant'

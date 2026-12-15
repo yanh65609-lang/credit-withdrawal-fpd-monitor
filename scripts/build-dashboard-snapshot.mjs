@@ -8,11 +8,12 @@ const output=new URL('../withdrawal-fpd-snapshot.json',import.meta.url),appOutpu
 function parseLine(line){const cells=[];let value='',quoted=false;for(let i=0;i<line.length;i+=1){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i+=1;}else quoted=!quoted;}else if(c===','&&!quoted){cells.push(value);value='';}else value+=c;}cells.push(value);return cells;}
 function readCsv(file){const [header,...lines]=fs.readFileSync(file,'utf8').trim().split(/\r?\n/),fields=parseLine(header);const numeric=new Set(fields.filter(f=>f.endsWith('_cnt')||f.endsWith('_numerator')||f.endsWith('_denominator')||f.endsWith('_sum')));return lines.filter(Boolean).map(line=>{const values=parseLine(line);return Object.fromEntries(fields.map((field,i)=>[field,numeric.has(field)?Number(values[i]||0):(values[i]??'')]))});}
 function productGroup(code){if(['CL_01','CL_06'].includes(code))return'等本';if(['CL_07','CL_09'].includes(code))return'小等本';if(['CL_03','CL_04','CL_05'].includes(code))return'灵活产品';if(code==='CL_08')return'营销产品';return'其他产品';}
+function gradeSinceLaunch(row,dateField){const platform=String(row.platform??'').trim().toLowerCase();const cutoff=platform==='ios'?'2026-11-26':platform==='android'?'2026-12-04':null;return {...row,marketing_grade:cutoff&&row[dateField]>=cutoff?row.marketing_grade:'未评级'};}
 const approvalInput=fileURLToPath(new URL('../data/approval.csv',import.meta.url)).replaceAll('\\','/');
-const approvalRows=readCsv(approvalInput).map(row=>({...row,credit_pass_date:row.withdrawal_apply_date,
+const approvalRows=readCsv(approvalInput).map(row=>({...gradeSinceLaunch(row,'withdrawal_apply_date'),credit_pass_date:row.withdrawal_apply_date,
   original_product:row.product,product:productGroup(row.product)}));
-const withdrawalRows=readCsv(withdrawalInput).map(row=>({...row,original_product:row.product,product:productGroup(row.product)})).sort((a,b)=>String(a.credit_pass_date).localeCompare(String(b.credit_pass_date)));
-const fpdRows=readCsv(fpdInput).filter(row=>['01_首笔放款','首借'].includes(row.loan_type)).map(row=>({...row,
+const withdrawalRows=readCsv(withdrawalInput).map(row=>({...gradeSinceLaunch(row,'credit_pass_date'),original_product:row.product,product:productGroup(row.product)})).sort((a,b)=>String(a.credit_pass_date).localeCompare(String(b.credit_pass_date)));
+const fpdRows=readCsv(fpdInput).filter(row=>['01_首笔放款','首借'].includes(row.loan_type)).map(row=>({...gradeSinceLaunch(row,'loan_date'),
   loan_type:row.loan_type==='01_首笔放款'?'首借':row.loan_type==='02_非首笔放款'?'复借':row.loan_type,
   original_product:row.product,
   product:productGroup(row.product),
@@ -59,7 +60,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
   ]}},
   withdrawal_monitor:{rows:withdrawalRows,source:{label:'withdrawal.csv · 授信后提现每日聚合',files:[withdrawalInput],metricDefinitions:[
     {label:'T0/T7提现申请率',definition:'窗口内首笔提现申请客户数 / 授信通过客户数；T7仅成熟客群进入分母。'},
-    {label:'营销评级',definition:'按授信申请号匹配该笔授信通过时的评级。Android 取营销模型档位，iOS 取风险额度档位。2026/12/04 之前为未评级，其后未匹配到 A/B/C 的记录归 FF。'},
+    {label:'营销评级',definition:'按授信申请号匹配该笔授信通过时的评级。iOS 自 2026/11/26、Android 自 2026/12/04 起展示；此前归未评级。提现页按授信通过日、FPD页按放款日判定生效日期；未匹配到评级的客户仍归未评级。'},
     {label:'T0额度使用率',definition:'T0第一笔提现申请金额 / 对应授信额度。'},
     {label:'授信通过客户人均授信额度',definition:'授信通过额度合计 / 授信通过客户数。'},
     {label:'T0提现申请客户人均授信额度',definition:'T0提现申请客户对应授信额度合计 / T0提现申请客户数。'},
