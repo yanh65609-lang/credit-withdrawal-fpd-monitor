@@ -20,8 +20,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '25 9 * * *'
-      timezone: 'Asia/Shanghai'
+    - cron: '25 1 * * *' # 09:25 Asia/Shanghai (UTC+8)
 
 permissions:
   contents: read
