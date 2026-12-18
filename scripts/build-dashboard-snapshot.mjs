@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { registrationBucketOrder } from '../src/content/dashboard/registration-data.js';
 const withdrawalInput=fileURLToPath(new URL('../data/withdrawal.csv',import.meta.url)).replaceAll('\\','/');
 const fpdInput=fileURLToPath(new URL('../data/fpd_rated.csv',import.meta.url)).replaceAll('\\','/');
+const fpdWindowInput=fileURLToPath(new URL('../data/fpd.csv',import.meta.url)).replaceAll('\\','/');
 const registrationInput=fileURLToPath(new URL('../data/registration.csv',import.meta.url)).replaceAll('\\','/');
 const output=new URL('../withdrawal-fpd-snapshot.json',import.meta.url),appOutput=new URL('../src/data.json',import.meta.url);
 function parseLine(line){const cells=[];let value='',quoted=false;for(let i=0;i<line.length;i+=1){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i+=1;}else quoted=!quoted;}else if(c===','&&!quoted){cells.push(value);value='';}else value+=c;}cells.push(value);return cells;}
@@ -13,7 +14,11 @@ const approvalInput=fileURLToPath(new URL('../data/approval.csv',import.meta.url
 const approvalRows=readCsv(approvalInput).map(row=>({...gradeSinceLaunch(row,'withdrawal_apply_date'),credit_pass_date:row.withdrawal_apply_date,
   original_product:row.product,product:productGroup(row.product)}));
 const withdrawalRows=readCsv(withdrawalInput).map(row=>({...gradeSinceLaunch(row,'credit_pass_date'),original_product:row.product,product:productGroup(row.product)})).sort((a,b)=>String(a.credit_pass_date).localeCompare(String(b.credit_pass_date)));
-const fpdRows=readCsv(fpdInput).filter(row=>['01_首笔放款','首借'].includes(row.loan_type)).map(row=>({...gradeSinceLaunch(row,'loan_date'),
+// The original FPD dataset defines the rolling three-natural-month reporting window.
+const fpdReportDates = new Set(readCsv(fpdWindowInput).map(row => row.loan_date));
+const fpdRows=readCsv(fpdInput)
+  .filter(row => fpdReportDates.has(row.loan_date) && ['01_首笔放款','首借'].includes(row.loan_type))
+  .map(row=>({...gradeSinceLaunch(row,'loan_date'),
   loan_type:row.loan_type==='01_首笔放款'?'首借':row.loan_type==='02_非首笔放款'?'复借':row.loan_type,
   original_product:row.product,
   product:productGroup(row.product),
@@ -69,7 +74,7 @@ const snapshot={id:'credit-withdrawal-fpd-monitor-clear-defaults-v1',surface:'da
     {label:'授信通过客户额度分桶结构',definition:'各授信额度档位授信通过客户数 / 全部授信通过客户数，每期合计100%。'},
     {label:'各风险等级人均授信额度',definition:'各风险等级授信通过额度合计 / 对应授信通过客户数。'},
     {label:'T0额度使用率分桶占比',definition:'T0提现申请客户按申请金额除以授信额度划分为100%以下、100%及以上，汇总占比合计100%。'}]}},
-  loan_fpd_monitor:{rows:fpdRows,source:{label:'fpd_rated.csv · 正式放款订单FPD每日聚合',files:[fpdInput],metricDefinitions:[
+  loan_fpd_monitor:{rows:fpdRows,source:{label:'fpd_rated.csv · 正式放款订单FPD每日聚合',files:[fpdInput,fpdWindowInput],metricDefinitions:[
     {label:'FPD0和FPD10订单逾期率',definition:'逾期订单数除以已到相应观察期的全部正式放款订单数。'},
     {label:'FPD0和FPD10金额逾期率',definition:'逾期订单loan_amt除以已到相应观察期订单loan_amt。'},
     {label:'放款额度使用率',definition:'正式放款loan_amt加总除以对应授信额度加总。'}]}}
